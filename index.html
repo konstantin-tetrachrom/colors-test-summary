@@ -3,272 +3,1601 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shop by Color Entry</title>
+<title>Roof & Spoon Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
-  :root {
-    --bg: #f4f3f6; --panel: #ffffff; --ink: #1d1b22; --muted: #6b6775; --line: #e2dfe8;
-    --store-bg: #fbfaf8; --store-ink: #222; --hero: #d9d3cb;
-    --brand: linear-gradient(91.94deg, #DA8C48 3.8%, #D64F59 22.39%, #C34889 40.97%, #7F54A2 59.56%, #6B6DB2 78.14%, #4990B0 96.73%);
-    --rec: #2f7d4f; --rec-bg: #e5f3ea; --no: #9a3b3b; --no-bg: #f6e6e6;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #17161b; --panel: #211f27; --ink: #ece9f2; --muted: #a39fae; --line: #34313d;
-      --rec: #7fd19f; --rec-bg: #1f3428; --no: #e59a9a; --no-bg: #3a2323;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #17161b; --panel: #211f27; --ink: #ece9f2; --muted: #a39fae; --line: #34313d;
-    --rec: #7fd19f; --rec-bg: #1f3428; --no: #e59a9a; --no-bg: #3a2323;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-  main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 64px; display: grid; gap: 28px; }
-  h1 { font-size: 26px; margin: 0; text-wrap: balance; }
-  .lede { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 20px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px;
-    display: grid; gap: 12px; align-content: start; }
-  .card h2 { font-size: 17px; margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .tag { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
-    padding: 2px 8px; border-radius: 99px; background: var(--line); color: var(--muted); }
-  .tag.rec { background: var(--rec-bg); color: var(--rec); }
-  .tag.no { background: var(--no-bg); color: var(--no); }
-  .card p { margin: 0; color: var(--muted); }
-  .card ul { margin: 0; padding-left: 18px; color: var(--muted); }
+:root{
+  color-scheme: light;
+  --brand:#12504F; --brand-2:#0C3B3A; --brand-soft:#E4EFEE;
+  --accent:#E8782A; --accent-ink:#A9490C; --accent-soft:#FDEBDD;
+  --bg:#F5F1EA; --surface:#FFFFFF; --surface-2:#FBF8F3; --surface-3:#F2EDE4;
+  --ink:#172625; --ink-2:#465755; --ink-3:#6F7E7C; --line:#E5DED3; --line-2:#D6CEC1;
+  --good:#1D7444; --good-bg:#E2F3E8; --warn:#8F5B00; --warn-bg:#FFF0D2; --crit:#B3261E; --crit-bg:#FDE6E3;
+  --closed:#5F6B6A; --closed-bg:#ECEEEE;
+  --c1:#00897B; --c2:#D35E17;
+  --r-sm:8px; --r:12px; --r-lg:18px;
+  --shadow:0 1px 2px rgba(23,38,37,.06),0 4px 14px rgba(23,38,37,.06);
+  --font:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand)}
+.ic{flex:none;display:inline-block;vertical-align:middle}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-  /* Mock storefront: always light, like a real store would be */
-  .store { position: relative; height: 300px; border: 1px solid var(--line); border-radius: 8px;
-    overflow: hidden; background: var(--store-bg); color: var(--store-ink); font-size: 12px; }
-  .store header { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid #eee; }
-  .logo { font-weight: 700; letter-spacing: .12em; font-size: 13px; }
-  .nav { display: flex; gap: 14px; flex: 1; color: #444; }
-  .nav .new { font-weight: 600; color: #000; position: relative; }
-  .nav .new::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--brand); }
-  .icons { display: flex; gap: 12px; color: #333; }
-  .icons svg { width: 16px; height: 16px; }
-  .hero { margin: 12px 16px; height: 110px; border-radius: 6px; background: var(--hero);
-    display: grid; place-items: center; color: #6d655c; font-size: 18px; letter-spacing: .04em; }
-  .row { display: flex; gap: 10px; padding: 0 16px; }
-  .row i { flex: 1; height: 60px; border-radius: 4px; background: #ebe7e2; }
-  .brandtext { font-weight: 700; background: var(--brand); -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; }
-  .fab { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 6px;
-    padding: 8px 14px 8px 10px; border-radius: 99px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.18);
-    font-weight: 600; font-size: 12px; }
-  .dot { width: 16px; height: 16px; border-radius: 50%;
-    background: conic-gradient(#DA8C48, #D64F59, #C34889, #7F54A2, #6B6DB2, #4990B0, #DA8C48); }
-  .chat { position: absolute; right: 14px; bottom: 14px; width: 38px; height: 38px; border-radius: 50%;
-    background: #2a2a2a; opacity: .85; }
-  .callout { position: absolute; font-size: 11px; background: #1d1b22; color: #fff; padding: 4px 8px; border-radius: 4px; }
-  .section { margin: 6px 16px; padding: 10px 0; text-align: center; }
-  .section h3 { margin: 0 0 10px; font-size: 14px; letter-spacing: .03em; }
-  .sw { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
-  .sw span { display: grid; gap: 4px; justify-items: center; font-size: 10px; color: #555; }
-  .sw b { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0,0,0,.08); }
-  .drawer { position: absolute; top: 44px; right: 16px; background: #fff; border: 1px solid #ddd; border-radius: 6px;
-    padding: 8px 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
-  .drawer .input { width: 140px; height: 22px; border: 1px solid #ccc; border-radius: 4px; }
-  .faded { opacity: .45; }
-  @media (max-width: 560px) { .nav span:nth-child(n+3) { display: none; } }
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:20px;padding:10px 20px;background:var(--brand);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
+.brand small{display:block;font-weight:600;font-size:10px;letter-spacing:.14em;opacity:.75}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.1);padding:4px;border-radius:999px;margin:0 auto}
+.tab{border:0;background:transparent;color:rgba(255,255,255,.85);padding:8px 16px;border-radius:999px;font-weight:600;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tab[aria-selected=true]{background:#fff;color:var(--brand)}
+.guide-btn{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;padding:8px 14px;border-radius:999px;font-weight:600;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.guide-btn:hover{background:rgba(255,255,255,.1)}
+.proto-flag{font-size:11px;font-weight:600;opacity:.7;white-space:nowrap}
+
+.view{display:none}
+.view.active{display:block}
+
+/* ---------- public app ---------- */
+.public-wrap{display:grid;grid-template-columns:minmax(260px,360px) auto;justify-content:center;gap:48px;padding:32px 20px 48px;align-items:start}
+.notes h2{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+.notes p{color:var(--ink-2);margin:0 0 16px}
+.notes .kicker{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--accent-ink);text-transform:uppercase;margin-bottom:6px}
+.note-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.note-card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)}
+.note-card ul{margin:0;padding-left:18px;color:var(--ink-2)}
+.note-card li{margin:4px 0}
+.sim-row{display:flex;gap:8px;align-items:center;color:var(--ink-2);margin:4px 0}
+
+.phone{width:390px;height:812px;border-radius:52px;background:#101817;padding:12px;box-shadow:0 30px 60px rgba(12,59,58,.25),0 0 0 2px #2a3534 inset;position:relative}
+.phone-inner{width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--surface-2);position:relative;display:flex;flex-direction:column}
+.statusbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;font-weight:700;font-size:14px;background:var(--surface-2);position:relative;z-index:5}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#101817;border-radius:20px}
+.sb-icons{display:flex;gap:5px;align-items:center}
+.screen{flex:1;padding-bottom:18px;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:5px;background:#101817;opacity:.85;z-index:20}
+
+.ph-pad{padding:8px 18px 28px}
+.ph-top{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 0}
+.ph-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:var(--brand);white-space:nowrap}
+.ph-tools{display:flex;gap:6px}
+.pill{white-space:nowrap;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:7px 11px;font-size:13px;font-weight:700;display:flex;gap:5px;align-items:center;color:var(--ink-2);min-height:36px}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.ph-loc{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2);font-weight:600;margin:14px 0 4px}
+.ph-h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:4px 0 18px}
+.big-cta{width:100%;border:0;border-radius:20px;display:flex;align-items:center;gap:16px;padding:20px 18px;margin-bottom:12px;text-align:left;color:#fff;box-shadow:0 6px 16px rgba(12,59,58,.15)}
+.big-cta b{display:block;font-size:22px;letter-spacing:-.01em}
+.big-cta small{display:block;font-size:14px;opacity:.92;font-weight:500;margin-top:2px}
+.big-cta .cta-ic{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.big-cta .grow{flex:1}
+.big-cta.cta-bed{background:var(--brand)}
+.big-cta.cta-meal{background:var(--accent);color:#2a1405}
+.big-cta.cta-meal .cta-ic{background:rgba(255,255,255,.3)}
+.big-cta.soon{background:var(--surface);color:var(--ink-3);border:1.5px dashed var(--line-2);box-shadow:none;cursor:default;padding:14px 18px}
+.big-cta.soon b{font-size:16px}
+.big-cta.soon .cta-ic{background:var(--surface-3);width:44px;height:44px}
+.big-cta:not(.soon):active{transform:scale(.99)}
+.help-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.help-btn{display:flex;gap:8px;align-items:center;border:1px solid var(--line-2);background:var(--surface);border-radius:14px;padding:12px;font-weight:700;font-size:13px;text-align:left;min-height:52px}
+.help-btn.crisis{border-color:#F3C2BC;background:#FFF6F5;color:var(--crit)}
+.section-label{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:22px 0 8px}
+
+.ph-head{position:sticky;top:0;z-index:10;background:var(--surface-2);padding:6px 14px 10px;border-bottom:1px solid var(--line)}
+.ph-head-row{display:flex;align-items:center;gap:8px}
+.back{width:44px;height:44px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface);display:grid;place-items:center;flex:none}
+.ph-title{font-size:20px;font-weight:800;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;background:var(--surface-3);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 11px;font-weight:700;font-size:13px;display:flex;gap:5px;align-items:center;color:var(--ink-2)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--ink-2);min-height:36px}
+.chip[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.count-line{font-size:12px;color:var(--ink-3);font-weight:600;padding:10px 16px 2px}
+
+.r-list{padding:6px 12px 30px;display:flex;flex-direction:column;gap:10px}
+.r-card{display:flex;gap:12px;align-items:stretch;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.r-card:hover{border-color:var(--line-2)}
+.r-main{flex:1;min-width:0}
+.r-name{font-weight:800;font-size:16px;line-height:1.2;margin:6px 0 3px}
+.r-meta{font-size:13px;color:var(--ink-2)}
+.r-upd{font-size:12px;color:var(--ink-3);margin-top:4px;display:flex;gap:4px;align-items:center}
+.r-upd.stale{color:var(--warn);font-weight:600}
+.r-stat{flex:none;width:74px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.r-stat b{font-size:26px;line-height:1;letter-spacing:-.02em}
+.r-stat span{font-size:11px;font-weight:700;margin-top:3px;line-height:1.1}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.s-open{background:var(--good-bg);color:var(--good)}
+.s-limited{background:var(--warn-bg);color:var(--warn)}
+.s-full{background:var(--crit-bg);color:var(--crit)}
+.s-closed{background:var(--closed-bg);color:var(--closed)}
+
+.ph-map{height:calc(100% - 0px);min-height:420px;background:#E8E4DC}
+.map-wrap{position:relative;height:610px}
+.map-wrap .ph-map{position:absolute;inset:0;height:100%}
+.carousel{position:absolute;left:0;right:0;bottom:22px;z-index:500;display:flex;gap:10px;overflow-x:auto;padding:0 14px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.carousel .r-card{flex:none;width:300px;scroll-snap-align:center}
+.carousel .r-card.sel{border:2px solid var(--brand)}
+
+.pin{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);font-weight:800;font-size:12px}
+.pin span{transform:rotate(45deg)}
+.pin.s-open{background:var(--good);color:#fff}
+.pin.s-limited{background:#E3A008;color:#2b1d00}
+.pin.s-full{background:var(--crit);color:#fff}
+.pin.s-closed{background:var(--closed);color:#fff}
+.pin.sel{outline:3px solid var(--brand);outline-offset:2px}
+.me-dot{width:18px;height:18px;border-radius:50%;background:#2F6FDE;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,111,222,.22)}
+
+.d-hero{background:var(--surface);border-bottom:1px solid var(--line);padding:16px 18px 18px}
+.d-big{display:flex;align-items:baseline;gap:8px;margin:12px 0 2px}
+.d-big b{font-size:52px;line-height:1;letter-spacing:-.03em}
+.d-big span{font-size:16px;font-weight:700;color:var(--ink-2)}
+.d-sub{color:var(--ink-2);font-size:14px}
+.d-upd{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-3);margin-top:8px}
+.d-upd.stale{color:var(--warn);font-weight:700}
+.d-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}
+.btn-xl{border:0;border-radius:16px;min-height:56px;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px}
+.btn-xl.primary{background:var(--brand);color:#fff}
+.btn-xl.ghost{background:var(--brand-soft);color:var(--brand)}
+.d-sec{padding:14px 18px;border-bottom:1px solid var(--line)}
+.d-sec h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3)}
+.d-row{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:6px 0}
+.d-row .ic{color:var(--brand);margin-top:1px}
+.tagset{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:var(--surface-3);border-radius:8px;padding:5px 9px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.meal-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.meal-line:last-child{border-bottom:0}
+.meal-line.now{font-weight:800;color:var(--brand)}
+.meal-line.past{color:var(--ink-3);text-decoration:line-through}
+.link-btn{border:0;background:none;color:var(--brand);font-weight:700;padding:14px 18px;text-decoration:underline;font-size:14px}
+
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px}
+.mode{border:1.5px solid var(--line-2);background:var(--surface);border-radius:14px;padding:10px 6px;text-align:center;min-height:72px}
+.mode b{display:block;font-size:15px;margin-top:2px}
+.mode small{display:block;color:var(--ink-3);font-size:11px;font-weight:600}
+.mode[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.mode:disabled{opacity:.45;cursor:not-allowed}
+.route-map{height:230px;margin:0 14px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.route-sum{display:flex;justify-content:space-between;align-items:center;margin:14px 14px 4px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.route-sum b{font-size:24px;letter-spacing:-.02em}
+.route-sum .r{text-align:right;font-size:13px;color:var(--ink-2)}
+.steps{list-style:none;margin:8px 14px 0;padding:0}
+.steps li{display:flex;gap:12px;padding:10px 0;position:relative}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:17px;top:46px;bottom:-4px;width:2px;background:var(--line-2)}
+.step-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--brand-soft);color:var(--brand)}
+.step-ic.rail{background:#E9E6FB;color:#3B2FA5}
+.step-ic.bus{background:var(--accent-soft);color:var(--accent-ink)}
+.steps b{display:block;font-size:15px}
+.steps small{color:var(--ink-3);font-size:13px}
+.callout{margin:14px;padding:12px 14px;border-radius:14px;background:var(--warn-bg);color:#5c3b00;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600}
+.callout button{margin-left:auto;border:0;background:#fff;border-radius:10px;padding:8px 12px;font-weight:800;color:var(--brand)}
+
+.lowdata-bar{background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:6px 14px;display:flex;gap:6px;align-items:center}
+
+.sheet-back{position:absolute;inset:0;background:rgba(10,20,20,.4);z-index:40;display:flex;align-items:flex-end}
+.sheet{background:var(--surface);width:100%;border-radius:24px 24px 0 0;padding:10px 16px 32px}
+.sheet .grab{width:40px;height:5px;border-radius:5px;background:var(--line-2);margin:0 auto 12px}
+.sheet h3{margin:0 0 10px;font-size:18px}
+.lang-opt{display:flex;width:100%;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 14px;margin-bottom:6px;font-size:16px;font-weight:700}
+.lang-opt[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.lang-opt small{color:var(--ink-3);font-weight:600;font-size:12px}
+
+/* ---------- dashboards ---------- */
+.dash{min-height:calc(100vh - 58px)}
+.dash.active{display:grid;grid-template-columns:240px 1fr}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto}
+.org{display:flex;gap:10px;align-items:center;padding:6px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.org-av{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--brand);flex:none}
+.org b{display:block;font-size:14px;line-height:1.2}
+.org small{color:var(--ink-3);font-size:12px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{border:0;background:transparent;text-align:left;padding:10px 10px;border-radius:10px;display:flex;gap:10px;align-items:center;font-weight:600;color:var(--ink-2)}
+.nav button:hover{background:var(--surface-3)}
+.nav button[aria-current=page]{background:var(--brand-soft);color:var(--brand);font-weight:800}
+.nav .count{margin-left:auto;background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
+.side-foot{margin-top:18px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.main{padding:24px 28px 60px;min-width:0}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.page-head p{margin:4px 0 0;color:var(--ink-2)}
+.live{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--good);background:var(--good-bg);padding:5px 10px;border-radius:999px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(29,116,68,.2)}
+.grid{display:grid;gap:16px}
+.g-kpi{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.g-2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g-2e{grid-template-columns:1fr 1fr}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow);min-width:0}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.card-h h3{margin:0;font-size:16px;letter-spacing:-.01em}
+.card-h .sub{font-size:12px;color:var(--ink-3);font-weight:500;margin-top:2px}
+.kpi .lbl{font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.kpi .val{font-size:32px;font-weight:800;letter-spacing:-.03em;margin:6px 0 2px;line-height:1.1}
+.kpi .foot{font-size:12px;color:var(--ink-2);display:flex;gap:4px;align-items:center}
+.kpi.accent .val{color:var(--brand)}
+.kpi.warn .val{color:var(--crit)}
+.btn{border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-2)}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#2a1405}
+.btn.danger{color:var(--crit)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--ink-3)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl-wrap{overflow-x:auto}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:var(--surface)}
+.stepper button{border:0;background:var(--surface-2);width:36px;height:36px;font-size:18px;font-weight:700}
+.stepper button:hover{background:var(--surface-3)}
+.stepper span{min-width:56px;text-align:center;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.field-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.field-row:last-child{border-bottom:0}
+.field-row b{display:block}
+.field-row small{color:var(--ink-3)}
+.input,select.input,textarea.input{border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;background:var(--surface);width:100%}
+textarea.input{min-height:64px;resize:vertical}
+label.lbl{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin:10px 0 5px}
+.toggle{display:inline-flex;background:var(--surface-3);border-radius:10px;padding:3px}
+.toggle button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-weight:700;color:var(--ink-2)}
+.toggle button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.1);color:var(--brand)}
+.toggle button.closed[aria-pressed=true]{color:var(--crit)}
+.checkchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:6px 11px;font-weight:600;font-size:13px;background:var(--surface)}
+.checkchip[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+
+.bedgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(18px,1fr));gap:4px}
+.bed{aspect-ratio:1;border-radius:4px;background:var(--c1)}
+.bed.open{background:var(--surface);border:1.5px solid var(--c1)}
+.bed.held{background:repeating-linear-gradient(45deg,#C9C3B8 0 3px,#EDE8DF 3px 6px)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);font-weight:600}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.feed li:last-child{border-bottom:0}
+.feed .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);flex:none}
+.feed small{display:block;color:var(--ink-3);font-size:12px}
+
+.preview-card{border:1px dashed var(--line-2);border-radius:16px;padding:12px;background:var(--surface-2)}
+
+.progress{height:8px;border-radius:8px;background:var(--surface-3);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--c1);border-radius:8px}
+
+.sv-row{padding:14px 0;border-bottom:1px solid var(--line)}
+.sv-row:last-child{border-bottom:0}
+.sv-top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.sv-name b{display:block;font-size:15px}
+.sv-name small{color:var(--ink-3)}
+.scale{display:flex;gap:4px}
+.scale button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);font-weight:800;font-size:15px;color:var(--ink-2)}
+.scale button:hover{border-color:var(--ink-3)}
+.scale button[aria-pressed=true]{border-color:transparent;box-shadow:0 0 0 2px var(--ink) inset}
+.sv-extra{display:grid;grid-template-columns:1fr 180px;gap:10px;margin-top:10px}
+.scale-key{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);font-weight:600}
+.scale-key span{display:flex;gap:6px;align-items:center}
+.scale-key i{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+.heat{border-collapse:separate;border-spacing:3px;width:100%;font-size:13px}
+.heat th{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:4px;text-align:center}
+.heat th.rowh{text-align:left;text-transform:none;font-size:13px;color:var(--ink);letter-spacing:0;white-space:nowrap;padding-right:10px}
+.heat td{text-align:center;height:40px;border-radius:6px;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums;min-width:52px}
+.heat td:hover{outline:2px solid var(--ink);outline-offset:-2px}
+
+.hbar{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.hbar .track{display:flex;gap:2px;height:22px;background:var(--surface-3);border-radius:6px;overflow:hidden}
+.hbar .seg1{background:var(--c1);height:100%}
+.hbar .seg2{background:var(--c2);height:100%}
+.hbar .segs{background:var(--c1);height:100%;border-radius:0 4px 4px 0}
+.hbar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+.insight{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.insight .ii{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.insight b{display:block;margin-bottom:2px}
+.insight p{margin:0;color:var(--ink-2);font-size:13px}
+
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lane{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px}
+.lane h4{margin:2px 4px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);display:flex;justify-content:space-between}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;text-align:left;width:100%}
+.pcard b{display:block;font-size:14px}
+.pcard small{color:var(--ink-3);font-size:12px}
+.checks{display:flex;gap:4px;margin-top:6px}
+.checks i{height:5px;flex:1;border-radius:4px;background:var(--line)}
+.checks i.on{background:var(--good)}
+
+.gov-map{height:520px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.map-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.map-legend{position:absolute;z-index:500;left:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:var(--shadow)}
+.map-legend div{display:flex;gap:6px;align-items:center;margin:2px 0}
+.map-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.map-fallback{height:100%;display:grid;place-items:center;text-align:center;color:var(--ink-3);padding:20px;background:repeating-linear-gradient(45deg,#EFEAE1 0 10px,#F5F1EA 10px 20px)}
+.leaflet-popup-content{font-family:var(--font);font-size:13px;margin:10px 12px}
+.leaflet-popup-content b{font-size:14px}
+
+/* chart */
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid-l{stroke:#ECE6DC;stroke-width:1}
+.chart .axis-t{fill:var(--ink-3);font-size:11px;font-family:var(--font)}
+.chart .dlabel{font-size:12px;font-weight:700;font-family:var(--font);fill:var(--ink-2)}
+.chart .xh{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
+.chart-legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);font-weight:600;margin-bottom:8px;flex-wrap:wrap}
+.chart-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.chart-legend i.sq{width:12px;height:12px;border-radius:3px;vertical-align:-1px}
+.chart-legend i.lg-dash{background:repeating-linear-gradient(90deg,var(--ink-3) 0 4px,transparent 4px 7px)}
+#tip{position:fixed;z-index:5000;pointer-events:none;background:#172625;color:#fff;font-size:12px;padding:8px 10px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.2);display:none;max-width:260px;line-height:1.4}
+#tip b{font-weight:800}
+
+/* modal / drawer / toast */
+.modal-back{position:fixed;inset:0;background:rgba(10,20,20,.45);z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border-radius:20px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.modal.drawer{width:min(560px,100%)}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 10px}
+.modal-h h3{margin:0;font-size:18px}
+.modal-b{padding:6px 20px 14px}
+.modal-f{padding:12px 20px 18px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
+.x-btn{border:0;background:var(--surface-3);width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.note{font-size:12px;color:var(--ink-3);display:flex;gap:6px;align-items:flex-start;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;z-index:6000;background:#172625;color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* demo guide */
+#guide{position:fixed;right:18px;bottom:18px;width:340px;z-index:2500;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(12,59,58,.22);display:none}
+#guide.open{display:block}
+body.guide-open .main{padding-bottom:420px}
+body.guide-open .public-wrap{padding-bottom:420px}
+@media (min-width:1300px){body.guide-open .public-wrap{padding-bottom:48px}}
+.g-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
+.g-h b{font-size:15px}
+.g-list{list-style:none;margin:0;padding:4px 10px 12px;counter-reset:s}
+.g-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:10px}
+.g-list li:hover{background:var(--surface-2)}
+.g-num{width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.g-list li.done .g-num{background:var(--good)}
+.g-list p{margin:0;font-size:13px;color:var(--ink-2);flex:1}
+.g-list p b{color:var(--ink)}
+
+@media (max-width:1100px){
+  .g-2,.g-2e{grid-template-columns:1fr}
+  .public-wrap{grid-template-columns:1fr;justify-items:center}
+  .notes{max-width:420px;order:2}
+}
+@media (max-width:820px){
+  .topbar{flex-wrap:wrap;gap:8px;padding:10px 16px}
+  .tabs{order:3;margin:0;width:100%;overflow-x:auto}
+  .tab{padding:8px 12px;flex:1;justify-content:center}
+  .proto-flag{display:none}
+  .dash.active{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 16px}
+  .org{border:0;padding:4px 0 8px;margin:0}
+  .nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+  .nav button{white-space:nowrap}
+  .side-foot{display:none}
+  .main{padding:18px 16px 60px}
+  .kanban{grid-template-columns:1fr}
+  .sv-extra{grid-template-columns:1fr}
+  .hbar{grid-template-columns:100px 1fr 56px}
+  #guide{left:16px;right:16px;width:auto}
+}
+@media (max-width:440px){
+  .public-wrap{padding:0 0 40px}
+  .phone{width:100%;height:760px;border-radius:0;padding:0;box-shadow:none}
+  .phone-inner{border-radius:0}
+  .notch,.home-ind{display:none}
+}
 </style>
 </head>
 <body>
+
+<header class="topbar">
+  <div class="brand" id="brand"></div>
+  <nav class="tabs" role="tablist" aria-label="Experience">
+    <button class="tab" role="tab" data-act="view" data-view="public" aria-selected="true"></button>
+    <button class="tab" role="tab" data-act="view" data-view="np" aria-selected="false"></button>
+    <button class="tab" role="tab" data-act="view" data-view="gov" aria-selected="false"></button>
+  </nav>
+  <span class="proto-flag">Prototype · simulated data</span>
+  <button class="guide-btn" data-act="guide"></button>
+</header>
+
 <main>
-  <div>
-    <h1>Making Shop by Color easy to find on the home page</h1>
-    <p class="lede">On Horizon home pages the button only appears after a shopper opens the header search. Below: today, and three ways to fix it. Details and sizes are in proposal.md.</p>
-  </div>
-
-  <div class="grid">
-    <section class="card">
-      <h2>Today <span class="tag">Horizon home page</span></h2>
-      <div class="store">
-        <header>
-          <div class="logo">ARDEN ROW</div>
-          <div class="nav"><span>New</span><span>Women</span><span>Men</span><span>Sale</span></div>
-          <div class="icons">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-          </div>
-        </header>
-        <div class="hero faded">Autumn collection</div>
-        <div class="row faded"><i></i><i></i><i></i><i></i></div>
-        <div class="drawer"><div class="input"></div><span class="brandtext">Shop by Color</span></div>
-        <div class="callout" style="top:84px; right:16px;">Only here, after opening search</div>
-      </div>
-      <p>The button exists, but only inside the search drawer.</p>
-    </section>
-
-    <section class="card">
-      <h2>1. Floating button <span class="tag rec">Suggested</span> <span class="tag">Hoppn has this</span></h2>
-      <div class="store">
-        <header>
-          <div class="logo">ARDEN ROW</div>
-          <div class="nav"><span>New</span><span>Women</span><span>Men</span><span>Sale</span></div>
-          <div class="icons">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-          </div>
-        </header>
-        <div class="hero">Autumn collection</div>
-        <div class="row"><i></i><i></i><i></i><i></i></div>
-        <div class="fab"><span class="dot"></span>Shop by Color</div>
-        <div class="chat" title="Chat bubble from another app"></div>
-      </div>
-      <ul>
-        <li>No setup: comes with the app embed.</li>
-        <li>Bottom left by default, clear of chat bubbles. Corner, pages and on/off are settings.</li>
-        <li>About 1 day.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>2. Menu link <span class="tag rec">Suggested</span> <span class="tag">Hoppn has this</span></h2>
-      <div class="store">
-        <header>
-          <div class="logo">ARDEN ROW</div>
-          <div class="nav"><span>New</span><span>Women</span><span class="new">Shop by Color</span><span>Men</span><span>Sale</span></div>
-          <div class="icons">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-          </div>
-        </header>
-        <div class="hero">Autumn collection</div>
-        <div class="row"><i></i><i></i><i></i><i></i></div>
-        <div class="callout" style="top:46px; left:150px;">Menu item → link /#shop-by-color</div>
-      </div>
-      <ul>
-        <li>Drawn by the theme, so it looks native everywhere.</li>
-        <li>Setup page: "Copy link" plus 3 steps. The link also works from emails and posts.</li>
-        <li>About half a day.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>3. Home page section <span class="tag">Later</span></h2>
-      <div class="store">
-        <header>
-          <div class="logo">ARDEN ROW</div>
-          <div class="nav"><span>New</span><span>Women</span><span>Men</span><span>Sale</span></div>
-          <div class="icons">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-          </div>
-        </header>
-        <div class="hero" style="height:80px">Autumn collection</div>
-        <div class="section">
-          <h3>Shop by color</h3>
-          <div class="sw">
-            <span><b style="background:#c8553d"></b>Rust</span>
-            <span><b style="background:#9caf88"></b>Sage</span>
-            <span><b style="background:#f7cac9"></b>Blush</span>
-            <span><b style="background:#2e3a59"></b>Navy</span>
-            <span><b style="background:#e8dcc4"></b>Cream</span>
-            <span><b style="background:#111"></b>Black</span>
-            <span><b style="background:conic-gradient(#DA8C48,#D64F59,#C34889,#7F54A2,#6B6DB2,#4990B0,#DA8C48)"></b>Any color</span>
-          </div>
+  <section class="view active" id="view-public">
+    <div class="public-wrap">
+      <aside class="notes" id="public-notes"></aside>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="notch"></div>
+          <div class="statusbar"><span>5:40</span><span class="sb-icons" id="sb-icons"></span></div>
+          <div class="screen" id="phone-screen"></div>
+          <div class="home-ind"></div>
         </div>
       </div>
-      <ul>
-        <li>Each swatch opens that color's results; "Any color" opens the picker.</li>
-        <li>Merchant picks the heading and colors in the theme editor.</li>
-        <li>2 to 3 days.</li>
-      </ul>
-    </section>
-  </div>
-
-  <div>
-    <h1 style="font-size:21px">Beyond the button</h1>
-    <p class="lede">Bring color search to the moments a shopper already thinks about color.</p>
-  </div>
-
-  <div class="grid">
-    <section class="card">
-      <h2>A. More in this color <span class="tag rec">Pick</span></h2>
-      <div class="store">
-        <div style="display:flex; gap:16px; padding:16px;">
-          <div style="flex:1; height:240px; border-radius:6px; background:#9caf88; display:grid; place-items:end start; padding:10px;">
-            <div class="fab" style="position:static;"><b style="width:16px;height:16px;border-radius:50%;background:#9caf88;border:2px solid #fff;box-shadow:0 0 0 1px #ccc"></b>More in this shade</div>
-          </div>
-          <div style="flex:1; display:grid; gap:8px; align-content:start;">
-            <div style="font-size:15px; font-weight:600">Linen Wrap Dress</div>
-            <div>$128.00</div>
-            <div style="display:flex;gap:6px"><i style="width:28px;height:22px;border:1px solid #ccc;border-radius:3px"></i><i style="width:28px;height:22px;border:1px solid #ccc;border-radius:3px"></i><i style="width:28px;height:22px;border:1px solid #ccc;border-radius:3px"></i></div>
-            <div style="margin-top:6px; background:#222; color:#fff; text-align:center; padding:8px; border-radius:4px">Add to cart</div>
-          </div>
-        </div>
-      </div>
-      <ul>
-        <li>Every product page becomes a way in, using the colors we already store.</li>
-        <li>No setup. 1 to 2 days.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>B. Rescue color searches <span class="tag rec">Second</span></h2>
-      <div class="store">
-        <header>
-          <div class="logo">ARDEN ROW</div>
-          <div class="nav"><span>New</span><span>Women</span><span>Men</span></div>
-        </header>
-        <div style="margin:14px 16px; border:1px solid #ccc; border-radius:4px; padding:8px 10px; background:#fff;">dusty rose dress</div>
-        <div style="margin:0 16px; color:#666;">No results for "dusty rose dress"</div>
-        <div style="margin:10px 16px; padding:10px 12px; border-radius:6px; background:#fff; border:1px solid #eee; display:flex; gap:10px; align-items:center;">
-          <b style="width:22px;height:22px;border-radius:50%;background:#d4a5a5"></b>
-          <span>See everything that <span class="brandtext">looks dusty rose</span> →</span>
-        </div>
-      </div>
-      <ul>
-        <li>Turns a dead-end search into results, which is the core problem we solve.</li>
-        <li>About 2 days.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>C. Match a color from a photo</h2>
-      <div class="store" style="display:grid; place-items:center;">
-        <div style="width:230px; background:#fff; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,.12); padding:12px; display:grid; gap:10px;">
-          <div style="font-weight:600">Use a photo</div>
-          <div style="position:relative; height:130px; border-radius:6px; background:linear-gradient(135deg,#c9b7a5,#7c8a9c 60%,#e7d9c9);">
-            <span style="position:absolute; left:58%; top:40%; width:22px; height:22px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px #333; background:#7c8a9c"></span>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center"><b style="width:20px;height:20px;border-radius:50%;background:#7c8a9c"></b>Tap the spot to match</div>
-        </div>
-      </div>
-      <ul>
-        <li>Bridal, home decor and cosmetics shoppers match a real thing.</li>
-        <li>The photo never leaves the phone. About 2 days.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>D. A home section that fills itself</h2>
-      <div class="store">
-        <div class="section" style="margin-top:40px">
-          <h3>Trending colors this week</h3>
-          <div class="sw">
-            <span><b style="background:#7a1f2b"></b>Burgundy</span>
-            <span><b style="background:#9caf88"></b>Sage</span>
-            <span><b style="background:#c19a6b"></b>Camel</span>
-            <span><b style="background:#f7cac9"></b>Blush</span>
-            <span><b style="background:#2e3a59"></b>Navy</span>
-          </div>
-          <p style="color:#888; margin-top:14px">From this store's own color searches</p>
-        </div>
-      </div>
-      <ul>
-        <li>Idea 3 with no curation: swatches come from the color trends data.</li>
-        <li>Needs a few weeks of searches. 1 day on top of Idea 3.</li>
-      </ul>
-    </section>
-  </div>
-
-  <section class="card">
-    <h2>Header button next to the search icon <span class="tag no">Not recommended</span></h2>
-    <p>Every theme builds its header differently, so this needs theme-specific code, against our rule that the app works on any theme without special cases.</p>
+    </div>
   </section>
+  <section class="view dash" id="view-np"><aside class="side" id="np-side"></aside><div class="main" id="np-main"></div></section>
+  <section class="view dash" id="view-gov"><aside class="side" id="gov-side"></aside><div class="main" id="gov-main"></div></section>
 </main>
+
+<div id="guide" role="dialog" aria-label="Demo guide"></div>
+<div id="modal-root"></div>
+<div id="tip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   Roof & Spoon — interactive prototype (simulated data only)
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtN = n => Math.round(n).toLocaleString('en-US');
+const fmt$ = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : '$' + fmtN(n);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let seed = 20261204;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const pick = arr => arr[Math.floor(rnd() * arr.length)];
+
+/* ---------- icons ---------- */
+const IC = {
+  bed: ['M2 4v16', 'M2 8h18a2 2 0 0 1 2 2v10', 'M2 17h20', 'M6 8v9'],
+  meal: ['M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2', 'M7 2v20', 'M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'],
+  pin: ['M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z', 'c:12,10,3'],
+  bus: ['M8 6v6', 'M15 6v6', 'M2 12h19.6', 'M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3', 'c:7,18,2', 'M9 18h5', 'c:16,18,2'],
+  walk: ['c:13,4,2', 'M7 21l3-7', 'M10 14l1-5 4 2 2 4', 'M11 9l-3 3', 'M13 14l2 7'],
+  train: ['r:4,3,16,15,3', 'M4 11h16', 'M12 3v8', 'M8 22l2-4', 'M16 22l-2-4', 'M8 15h.01', 'M16 15h.01'],
+  phone: ['M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z'],
+  clock: ['c:12,12,10', 'M12 6v6l4 2'],
+  check: ['M20 6 9 17l-5-5'],
+  x: ['M18 6 6 18', 'M6 6l12 12'],
+  alert: ['M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4', 'M12 17h.01'],
+  left: ['m15 18-6-6 6-6'],
+  right: ['m9 18 6-6-6-6'],
+  globe: ['c:12,12,10', 'M2 12h20', 'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'],
+  map: ['M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z', 'M9 3v15', 'M15 6v15'],
+  list: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'],
+  heart: ['M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'],
+  grid: ['r:3,3,7,9,1', 'r:14,3,7,5,1', 'r:14,12,7,9,1', 'r:3,16,7,5,1'],
+  users: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'c:9,7,4', 'M22 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'],
+  clipboard: ['r:8,2,8,4,1', 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2', 'M9 14l2 2 4-4'],
+  chart: ['M3 3v18h18', 'M7 16l4-4 4 4 5-6'],
+  gov: ['M3 22h18', 'M6 18v-7', 'M10 18v-7', 'M14 18v-7', 'M18 18v-7', 'M12 2l8 5H4z'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  gauge: ['M12 2a10 10 0 1 0 10 10', 'M12 12l5-5'],
+  dollar: ['M12 2v20', 'M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
+  layers: ['m12 2 10 5-10 5L2 7z', 'M2 17l10 5 10-5', 'M2 12l10 5 10-5'],
+  signal: ['M2 20h.01', 'M7 20v-4', 'M12 20v-8', 'M17 20V8'],
+  home: ['M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 22V12h6v10'],
+  info: ['c:12,12,10', 'M12 16v-4', 'M12 8h.01'],
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'M9 12l2 2 4-4'],
+  book: ['M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z', 'M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z'],
+  nav: ['m3 11 19-9-9 19-2-8-8-2z'],
+  cal: ['r:3,4,18,18,2', 'M16 2v4', 'M8 2v4', 'M3 10h18'],
+  door: ['M3 21h18', 'M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17', 'M15 12h.01'],
+  out: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'm16 17 5-5-5-5', 'M21 12H9'],
+  in: ['M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4', 'm10 17 5-5-5-5', 'M15 12H3'],
+  search: ['c:11,11,8', 'm21 21-4.3-4.3'],
+  battery: ['r:2,7,18,10,2', 'M22 11v2'],
+  wifi: ['M5 12.55a11 11 0 0 1 14.08 0', 'M8.53 16.11a6 6 0 0 1 6.95 0', 'M12 20h.01'],
+};
+function icon(n, s = 20, cls = '') {
+  const p = (IC[n] || []).map(d => {
+    if (d.startsWith('c:')) { const [cx, cy, r] = d.slice(2).split(','); return `<circle cx="${cx}" cy="${cy}" r="${r}"/>`; }
+    if (d.startsWith('r:')) { const [x, y, w, h, rx] = d.slice(2).split(','); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx || 0}"/>`; }
+    return `<path d="${d}"/>`;
+  }).join('');
+  return `<svg class="ic ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+const logo = (s = 36) => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#FBF3E8"/><path d="M9 23 24 11l15 12" stroke="#12504F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M33.5 13.5v5" stroke="#12504F" stroke-width="4" stroke-linecap="round"/><ellipse cx="30" cy="32" rx="7.5" ry="5" fill="#E8782A"/><path d="M23 32.5H10" stroke="#E8782A" stroke-width="3.8" stroke-linecap="round"/></svg>`;
+
+/* ---------- language ---------- */
+const STR = {
+  en: {
+    findBed: 'Find a Bed', findMeal: 'Find a Meal', mental: 'Mental health support', soon: 'Coming soon',
+    bedsTonight: n => `${n} beds open near you tonight`, mealNext: s => `Next meal near you: ${s}`,
+    hello: 'What do you need today?', near: 'Near', crisis: 'In crisis? Call or text 988', help211: 'Other help? Dial 211',
+    list: 'List', map: 'Map', open: 'Beds open', limited: 'Few left', full: 'Full', closed: 'Closed',
+    bedsOpenShort: 'beds open', mealsLeftShort: 'meals left', fullShort: 'full',
+    updated: 'Updated', minAgo: n => `${n} min ago`, hAgo: n => `${n} h ago`, dAgo: n => `${n} days ago`, justNow: 'just now',
+    stale: 'Not updated today. Call first.', directions: 'Get directions', call: 'Call',
+    hours: 'Hours', elig: 'Who can stay', eligMeal: 'Who can eat', bring: 'What to bring', services: 'Services', mealTimes: 'Meals today',
+    walk: 'Walk', bus: 'Bus', rail: 'Train', free: 'Free', fare: '$1.75 · free with LIFE', back: 'Back',
+    servingNow: 'Serving now', next: 'Next', doneToday: 'Done for today', of: 'of', away: 'away',
+    lowData: 'Low data', lowDataOn: 'Low-data mode: no maps, text only',
+    wrong: 'Is something wrong here? Tell us', shelters: 'Beds near you', meals: 'Meals near you',
+    fOpen: 'Open now', fWomen: 'Women', fFamily: 'Families', fYouth: 'Youth 18–24', fPets: 'Pets OK', fAccess: 'Accessible',
+    noResults: 'Nothing matches. Try removing a filter.', places: n => `${n} places · closest first`,
+    callAhead: 'Beds fill fast. Call ahead to check.', depart: 'Leave now', arrive: 'Arrive', notRec: 'Long walk',
+    bf: 'Breakfast', lu: 'Lunch', di: 'Dinner', until: 'until', closestBed: 'Closest open bed', closestMeal: 'Closest meal',
+    eAdults: 'Adults 18+', eWomen: 'Women only', eMen: 'Men 18+', eFamilies: 'Families with children', eYouth: 'Youth 18–24', eSeniors: 'Seniors 55+', eAll: 'Everyone welcome',
+    showers: 'Showers', storage: 'Storage', pets: 'Pets allowed', access: 'Wheelchair access', laundry: 'Laundry', phoneCharge: 'Phone charging', togo: 'Meals to go',
+    bId: 'ID if you have one (not required)', bMeds: 'Your medications', bBag: 'One bag', none: 'Nothing needed',
+    steps: 'Steps', start: 'Start', language: 'Language',
+  },
+  es: {
+    findBed: 'Buscar una cama', findMeal: 'Buscar comida', mental: 'Apoyo de salud mental', soon: 'Próximamente',
+    bedsTonight: n => `${n} camas libres cerca esta noche`, mealNext: s => `Próxima comida cerca: ${s}`,
+    hello: '¿Qué necesitas hoy?', near: 'Cerca de', crisis: '¿En crisis? Llama o textea al 988', help211: '¿Otra ayuda? Marca 211',
+    list: 'Lista', map: 'Mapa', open: 'Camas libres', limited: 'Quedan pocas', full: 'Lleno', closed: 'Cerrado',
+    bedsOpenShort: 'camas libres', mealsLeftShort: 'comidas', fullShort: 'lleno',
+    updated: 'Actualizado', minAgo: n => `hace ${n} min`, hAgo: n => `hace ${n} h`, dAgo: n => `hace ${n} días`, justNow: 'ahora mismo',
+    stale: 'Sin actualizar hoy. Llama antes.', directions: 'Cómo llegar', call: 'Llamar',
+    hours: 'Horario', elig: 'Quién puede quedarse', eligMeal: 'Quién puede comer', bring: 'Qué traer', services: 'Servicios', mealTimes: 'Comidas de hoy',
+    walk: 'A pie', bus: 'Autobús', rail: 'Tren', free: 'Gratis', fare: '$1.75 · gratis con LIFE', back: 'Atrás',
+    servingNow: 'Sirviendo ahora', next: 'Próxima', doneToday: 'Terminado por hoy', of: 'de', away: 'de distancia',
+    lowData: 'Modo ligero', lowDataOn: 'Modo de pocos datos: sin mapas, solo texto',
+    wrong: '¿Algo está mal aquí? Avísanos', shelters: 'Camas cerca de ti', meals: 'Comidas cerca de ti',
+    fOpen: 'Abierto ahora', fWomen: 'Mujeres', fFamily: 'Familias', fYouth: 'Jóvenes 18–24', fPets: 'Mascotas', fAccess: 'Accesible',
+    noResults: 'No hay resultados. Quita un filtro.', places: n => `${n} lugares · más cercanos primero`,
+    callAhead: 'Las camas se llenan rápido. Llama antes.', depart: 'Sal ahora', arrive: 'Llegada', notRec: 'Camino largo',
+    bf: 'Desayuno', lu: 'Almuerzo', di: 'Cena', until: 'hasta', closestBed: 'Cama libre más cercana', closestMeal: 'Comida más cercana',
+    eAdults: 'Adultos 18+', eWomen: 'Solo mujeres', eMen: 'Hombres 18+', eFamilies: 'Familias con niños', eYouth: 'Jóvenes 18–24', eSeniors: 'Mayores de 55', eAll: 'Todos son bienvenidos',
+    showers: 'Duchas', storage: 'Guardarropa', pets: 'Se aceptan mascotas', access: 'Acceso en silla de ruedas', laundry: 'Lavandería', phoneCharge: 'Carga de teléfono', togo: 'Comida para llevar',
+    bId: 'Identificación si tienes (no es obligatoria)', bMeds: 'Tus medicamentos', bBag: 'Una maleta', none: 'No necesitas nada',
+    steps: 'Pasos', start: 'Iniciar', language: 'Idioma',
+  },
+};
+const LANGS = [['en', 'English'], ['es', 'Español'], ['ko', '한국어'], ['zh', '中文'], ['tl', 'Tagalog'], ['hy', 'Հայերեն'], ['fa', 'فارسی']];
+function t(k, a) { const v = (STR[P.lang] && STR[P.lang][k]) ?? STR.en[k]; return typeof v === 'function' ? v(a) : (v ?? k); }
+
+/* ---------- simulated world ---------- */
+const SIM_NOW = 17 * 60 + 40; // Thu, Dec 4 · 5:40 PM
+const USER = { lat: 34.0483, lng: -118.2527, label: 'Pershing Square' };
+const fmtTime = m => { let h = Math.floor(m / 60), mm = m % 60; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${String(mm).padStart(2, '0')} ${ap}`; };
+const fmtMin = m => { m = Math.round(m); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + r + ' min' : ''); };
+function dist(a, b) { const R = 3958.8, r = x => x * Math.PI / 180; const dl = r(b.lat - a.lat), dg = r(b.lng - a.lng); const s = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(s)); }
+const ago = m => m < 1 ? t('justNow') : m < 60 ? t('minAgo', Math.round(m)) : m < 1440 ? t('hAgo', Math.round(m / 60)) : t('dAgo', Math.round(m / 1440));
+
+const SPAS = [
+  { id: 1, name: 'Antelope Valley', lat: 34.64, lng: -118.13, spread: [.07, .12], hoods: ['Lancaster', 'Palmdale', 'Lake Los Angeles', 'Quartz Hill'], n: 6, press: .62, bias: .4, rail: null },
+  { id: 2, name: 'San Fernando Valley', lat: 34.21, lng: -118.46, spread: [.05, .1], hoods: ['Van Nuys', 'North Hollywood', 'Pacoima', 'Reseda', 'Sylmar', 'Canoga Park', 'Panorama City'], n: 15, press: .86, bias: .3, rail: 'B Line + G Line' },
+  { id: 3, name: 'San Gabriel Valley', lat: 34.09, lng: -118.04, spread: [.04, .12], hoods: ['Pasadena', 'El Monte', 'Pomona', 'Alhambra', 'Baldwin Park', 'Azusa'], n: 13, press: .8, bias: .2, rail: 'A Line' },
+  { id: 4, name: 'Metro', lat: 34.058, lng: -118.275, spread: [.03, .045], hoods: ['Downtown', 'Skid Row', 'Koreatown', 'Hollywood', 'Echo Park', 'Westlake', 'Boyle Heights', 'Silver Lake'], n: 28, press: .97, bias: .9, rail: 'B / D Line' },
+  { id: 5, name: 'West', lat: 34.02, lng: -118.43, spread: [.025, .04], hoods: ['Venice', 'Santa Monica', 'Palms', 'Mar Vista', 'West LA', 'Culver City'], n: 11, press: .9, bias: .4, rail: 'E Line' },
+  { id: 6, name: 'South', lat: 33.955, lng: -118.27, spread: [.035, .035], hoods: ['South LA', 'Watts', 'Compton', 'Crenshaw', 'Florence', 'Exposition Park'], n: 17, press: .95, bias: .8, rail: 'A Line' },
+  { id: 7, name: 'East', lat: 33.96, lng: -118.1, spread: [.035, .05], hoods: ['Whittier', 'Downey', 'Norwalk', 'Bell Gardens', 'Montebello', 'Pico Rivera'], n: 9, press: .78, bias: .3, rail: null },
+  { id: 8, name: 'South Bay / Harbor', lat: 33.86, lng: -118.27, spread: [.07, .05], hoods: ['Long Beach', 'San Pedro', 'Inglewood', 'Torrance', 'Hawthorne', 'Gardena', 'Wilmington'], n: 15, press: .88, bias: .5, rail: 'A / C Line' },
+];
+const spaById = id => SPAS.find(s => s.id === id);
+let CATS = [
+  { id: 'food', name: 'Groceries & food supplies', short: 'Food', bias: .3 },
+  { id: 'hygiene', name: 'Hygiene products & toiletries', short: 'Hygiene', bias: .6 },
+  { id: 'sanit', name: 'Sanitation & cleaning supplies', short: 'Sanitation', bias: .2 },
+  { id: 'bedding', name: 'Bedding & sleeping essentials', short: 'Bedding', bias: .8 },
+  { id: 'cloth', name: 'Clothing & personal necessities', short: 'Clothing', bias: .5 },
+  { id: 'maint', name: 'Facility maintenance', short: 'Maintenance', bias: 0 },
+  { id: 'staff', name: 'Staffing & operational support', short: 'Staffing', bias: .9 },
+  { id: 'trans', name: 'Transportation assistance', short: 'Transport', bias: .2 },
+];
+const SCALE = [
+  { v: 1, label: 'Fully supported', bg: '#FBF0E6', fg: '#5A2E0D' },
+  { v: 2, label: 'Adequately supported', bg: '#F6D3B5', fg: '#5A2E0D' },
+  { v: 3, label: 'Moderate need', bg: '#EDA46C', fg: '#3D1C05' },
+  { v: 4, label: 'High need', bg: '#D35E17', fg: '#FFFFFF' },
+  { v: 5, label: 'Critical need', bg: '#8E3609', fg: '#FFFFFF' },
+];
+const scaleFor = v => SCALE[clamp(Math.round(v), 1, 5) - 1];
+
+const BUS_LINES = [2, 4, 10, 14, 16, 18, 20, 28, 30, 33, 40, 45, 51, 53, 60, 70, 81, 105, 111, 115, 180, 207, 210, 733, 754];
+const STREETS = ['Main St', 'Broadway', 'Spring St', 'Figueroa St', 'Vermont Ave', 'Western Ave', 'Normandie Ave', 'Pico Blvd', 'Venice Blvd', 'Washington Blvd', 'Sunset Blvd', 'Santa Monica Blvd', 'Florence Ave', 'Manchester Ave', 'Atlantic Blvd', 'Garfield Ave', 'Sepulveda Blvd', 'Van Nuys Blvd', 'Lankershim Blvd', 'Colorado Blvd', 'Pacific Coast Hwy', 'Long Beach Blvd', 'Avalon Blvd', 'Central Ave'];
+const BED_NOUNS = ['Community Shelter', 'Bridge Home', 'Navigation Center', 'Safe Haven', 'Interim Housing', 'Winter Shelter', 'Family Shelter', 'Youth Shelter', 'Recuperative Care', 'Night Shelter'];
+const MEAL_NOUNS = ['Community Kitchen', 'Food Pantry', 'Meal Program', 'Soup Kitchen', 'Food Hub', 'Hot Meals Site', 'Community Table'];
+const NOTE_BANK = {
+  food: 'Protein and fresh produce donations dropped after the holiday drives ended.',
+  hygiene: 'Running out of socks, razors and menstrual products every week.',
+  sanit: 'Cleaning supply costs up ~30% this year.',
+  bedding: 'Cold-weather demand: we need blankets and 40 replacement mattresses.',
+  cloth: 'Winter jackets and shoes in larger sizes are always short.',
+  maint: 'Roof leak in the dorm wing; one shower block out of service.',
+  staff: 'Two overnight positions unfilled; volunteers covering weekends.',
+  trans: 'Guests miss intake because they cannot afford fare across the county.',
+};
+
+function mkServices(size, opts = {}) {
+  const sets = [['b', 'l', 'd'], ['l', 'd'], ['b', 'l'], ['d'], ['l'], ['b', 'd']];
+  const keys = opts.keys || pick(sets);
+  const dinnerStart = opts.dinner ?? pick([17 * 60, 17 * 60 + 30, 18 * 60, 18 * 60]);
+  const T = { b: [7 * 60, 8 * 60 + 30], l: [12 * 60, 13 * 60 + 30], d: [dinnerStart, dinnerStart + 90] };
+  return keys.map(k => {
+    const [start, end] = T[k];
+    const prepared = Math.round(size * (0.8 + rnd() * .5) / 10) * 10;
+    let served = 0;
+    if (end <= SIM_NOW) served = Math.round(prepared * (0.86 + rnd() * .14));
+    else if (start <= SIM_NOW) served = Math.round(prepared * ((SIM_NOW - start) / (end - start)) * (0.8 + rnd() * .4));
+    return { k, start, end, prepared, served: Math.min(prepared, served) };
+  });
+}
+function mkNeeds(spa, prev) {
+  const needs = {}, funding = {}, notes = {};
+  CATS.forEach(c => {
+    const base = prev ? prev[c.id] + (rnd() < .5 ? 0 : rnd() < .5 ? -1 : 1) : Math.round(1.9 + spa.bias + c.bias + (spa.id === 1 && c.id === 'trans' ? 1.2 : 0) + (rnd() - .5) * 1.9);
+    const v = clamp(base, 1, 5); needs[c.id] = v;
+    funding[c.id] = v >= 3 ? Math.round((v === 3 ? 2000 + rnd() * 6000 : v === 4 ? 8000 + rnd() * 17000 : 20000 + rnd() * 40000) / 500) * 500 : 0;
+    if (v >= 4 && rnd() < .55) notes[c.id] = NOTE_BANK[c.id];
+  });
+  return { needs, funding, notes };
+}
+
+const FAC = [];
+function addFacility(o) {
+  const spa = spaById(o.spa);
+  const isBed = o.types.includes('bed'), isMeal = o.types.includes('meal');
+  const f = Object.assign({
+    held: 0, closed: false, closeReason: '', updatedMin: ri(3, 240), turn7: 0,
+    feats: [], elig: ['adults'], bring: ['bId', 'bMeds', 'bBag'], phone: `(${pick(['213', '323', '310', '562', '626', '818', '661'])}) 555-01${String(ri(10, 99))}`,
+    bus: 'Metro Local ' + pick(BUS_LINES), rail: rnd() < .45 ? spa.rail : null, surveyed: rnd() < .86,
+  }, o);
+  if (isBed) {
+    f.capacity = f.capacity ?? ri(6, 30) * 5;
+    if (f.occupied == null) { const r = clamp(spa.press + (rnd() - .5) * .3, .35, 1); f.occupied = Math.min(f.capacity, Math.round(f.capacity * r)); }
+    f.intake = f.intake || pick(['Check-in 4:00 PM – 10:00 PM', 'Open 24 hours', 'Check-in 5:00 PM – 9:00 PM', 'Check-in 6:00 PM – 11:00 PM']);
+    if (f.turn7 === 0 && f.occupied / f.capacity >= .96) f.turn7 = ri(4, 26);
+  }
+  if (isMeal) {
+    f.services = f.services || mkServices(f.mealSize || ri(8, 30) * 10);
+    if (!isBed) f.bring = ['none'];
+    if (!f.feats.includes('togo') && rnd() < .5) f.feats.push('togo');
+  }
+  const nd = mkNeeds(spa); f.needs = f.needs || nd.needs; f.funding = f.funding || nd.funding; f.notes = f.notes || nd.notes;
+  if (rnd() < .07) f.updatedMin = ri(1500, 4000);
+  FAC.push(f); return f;
+}
+
+/* Hand-placed anchor facilities (fictional) */
+const NAMED = [
+  { id: 'hl', name: 'Harbor Light Shelter', hood: 'Downtown', spa: 4, lat: 34.0436, lng: -118.2437, types: ['bed', 'meal'], capacity: 120, occupied: 98, addr: '512 E 5th St, Los Angeles', elig: ['adults'], feats: ['showers', 'storage', 'access', 'phoneCharge'], intake: 'Check-in 4:00 PM – 10:00 PM', updatedMin: 6, turn7: 14, bus: 'Metro Local 60', rail: null, phone: '(213) 555-0142', services: [{ k: 'b', start: 420, end: 510, prepared: 120, served: 118 }, { k: 'l', start: 720, end: 810, prepared: 120, served: 120 }, { k: 'd', start: 1080, end: 1170, prepared: 140, served: 0 }], surveyed: true },
+  { id: 'fs', name: 'Fifth Street Community Kitchen', hood: 'Downtown', spa: 4, lat: 34.0458, lng: -118.2486, types: ['meal'], addr: '301 W 5th St, Los Angeles', feats: ['access', 'togo'], elig: ['all'], updatedMin: 12, bus: 'Metro Local 2', rail: 'B / D Line', services: [{ k: 'l', start: 720, end: 810, prepared: 260, served: 252 }, { k: 'd', start: 1050, end: 1140, prepared: 220, served: 31 }] },
+  { id: 'sw', name: "Sunrise Women's Haven", hood: 'Koreatown', spa: 4, lat: 34.0619, lng: -118.3007, types: ['bed'], capacity: 40, occupied: 37, addr: '688 S Vermont Ave, Los Angeles', elig: ['women'], feats: ['showers', 'laundry', 'access'], intake: 'Open 24 hours', updatedMin: 22, rail: 'D Line', bus: 'Metro Local 204' },
+  { id: 'ef', name: 'Eastside Family Shelter', hood: 'Boyle Heights', spa: 4, lat: 34.0337, lng: -118.2079, types: ['bed', 'meal'], capacity: 60, occupied: 60, addr: '1910 E 1st St, Los Angeles', elig: ['families'], feats: ['showers', 'laundry'], updatedMin: 4, turn7: 21, rail: 'E Line', bus: 'Metro Local 30', mealSize: 60 },
+  { id: 'hy', name: 'Hollywood Youth Bridge', hood: 'Hollywood', spa: 4, lat: 34.0985, lng: -118.3265, types: ['bed'], capacity: 32, occupied: 25, addr: '1600 N Wilcox Ave, Los Angeles', elig: ['youth'], feats: ['showers', 'storage', 'phoneCharge', 'pets'], updatedMin: 35, rail: 'B Line', bus: 'Metro Local 217' },
+  { id: 'ep', name: 'Echo Park Neighborhood Kitchen', hood: 'Echo Park', spa: 4, lat: 34.0779, lng: -118.2606, types: ['meal'], addr: '1150 W Sunset Blvd, Los Angeles', elig: ['all'], feats: ['access'], updatedMin: 48, bus: 'Metro Local 2' },
+  { id: 'wl', name: 'Westlake Navigation Center', hood: 'Westlake', spa: 4, lat: 34.0565, lng: -118.2765, types: ['bed'], capacity: 75, occupied: 66, addr: '2205 W 7th St, Los Angeles', elig: ['adults'], feats: ['storage', 'pets', 'access'], updatedMin: 15, rail: 'B / D Line', bus: 'Metro Local 20' },
+  { id: 'sk', name: 'San Julian Street Shelter', hood: 'Skid Row', spa: 4, lat: 34.0418, lng: -118.2468, types: ['bed', 'meal'], capacity: 150, occupied: 150, addr: '420 S San Julian St, Los Angeles', elig: ['men'], feats: ['showers', 'storage'], updatedMin: 9, turn7: 32, bus: 'Metro Local 51', mealSize: 160 },
+  { id: 'vb', name: 'Venice Beach Meal Share', hood: 'Venice', spa: 5, lat: 33.9929, lng: -118.4659, types: ['meal'], addr: '305 Rose Ave, Venice', elig: ['all'], feats: ['togo'], updatedMin: 40, bus: 'Metro Local 33' },
+  { id: 'wb', name: 'Westside Bridge Housing', hood: 'West LA', spa: 5, lat: 34.0331, lng: -118.4433, types: ['bed'], capacity: 100, occupied: 74, addr: '11400 W Pico Blvd, Los Angeles', elig: ['adults'], feats: ['showers', 'laundry', 'access', 'pets'], updatedMin: 26, rail: 'E Line', bus: 'Metro Local 7' },
+  { id: 'sl', name: 'South LA Family Table', hood: 'South LA', spa: 6, lat: 33.9854, lng: -118.2783, types: ['meal'], addr: '5800 S Main St, Los Angeles', elig: ['all'], feats: ['access', 'togo'], updatedMin: 18, bus: 'Metro Local 48', rail: 'A Line' },
+  { id: 'cn', name: 'Crenshaw Night Shelter', hood: 'Crenshaw', spa: 6, lat: 34.0112, lng: -118.3352, types: ['bed'], capacity: 80, occupied: 79, addr: '3700 Crenshaw Blvd, Los Angeles', elig: ['adults'], feats: ['showers'], updatedMin: 11, turn7: 17, rail: 'K Line', bus: 'Metro Local 210' },
+  { id: 'vh', name: 'Valley Haven Shelter', hood: 'Van Nuys', spa: 2, lat: 34.1867, lng: -118.4487, types: ['bed', 'meal'], capacity: 90, occupied: 61, addr: '6400 Van Nuys Blvd, Van Nuys', elig: ['adults'], feats: ['showers', 'storage', 'pets', 'access'], updatedMin: 31, rail: 'B Line + G Line', bus: 'Metro Local 233' },
+  { id: 'po', name: 'Pasadena Open Door', hood: 'Pasadena', spa: 3, lat: 34.1471, lng: -118.1441, types: ['bed', 'meal'], capacity: 70, occupied: 66, addr: '120 N Raymond Ave, Pasadena', elig: ['adults'], feats: ['showers', 'access'], updatedMin: 52, rail: 'A Line', bus: 'Metro Local 180' },
+  { id: 'lb', name: 'Long Beach Harbor Shelter', hood: 'Long Beach', spa: 8, lat: 33.7795, lng: -118.1893, types: ['bed'], capacity: 110, occupied: 88, addr: '1500 Pacific Ave, Long Beach', elig: ['adults'], feats: ['showers', 'storage', 'laundry'], updatedMin: 44, rail: 'A Line', bus: 'Metro Local 60' },
+  { id: 'sp', name: 'San Pedro Waterfront Kitchen', hood: 'San Pedro', spa: 8, lat: 33.7386, lng: -118.2834, types: ['meal'], addr: '900 S Pacific Ave, San Pedro', elig: ['all'], updatedMin: 95, bus: 'Metro Local 246' },
+  { id: 'av', name: 'Antelope Valley Shelter', hood: 'Lancaster', spa: 1, lat: 34.6977, lng: -118.1372, types: ['bed', 'meal'], capacity: 50, occupied: 22, addr: '44800 Sierra Hwy, Lancaster', elig: ['adults'], feats: ['showers', 'pets', 'access'], updatedMin: 130, bus: 'AVTA Route 1', rail: null },
+  { id: 'ig', name: 'Inglewood Safe Haven', hood: 'Inglewood', spa: 8, lat: 33.9619, lng: -118.3535, types: ['bed'], capacity: 45, occupied: 41, addr: '300 S Market St, Inglewood', elig: ['seniors'], feats: ['access', 'showers'], updatedMin: 19, rail: 'K Line', bus: 'Metro Local 212' },
+  { id: 'wh', name: 'Whittier Hope Center', hood: 'Whittier', spa: 7, lat: 33.9791, lng: -118.0329, types: ['bed', 'meal'], capacity: 55, occupied: 30, addr: '13200 Philadelphia St, Whittier', elig: ['families'], feats: ['showers', 'laundry', 'access'], updatedMin: 64, bus: 'Metro Local 270' },
+];
+NAMED.forEach(addFacility);
+/* Procedurally generated providers so the regional view feels county-scale */
+SPAS.forEach(spa => {
+  for (let i = 0; i < spa.n; i++) {
+    const r = rnd(); const types = r < .55 ? ['bed'] : r < .88 ? ['meal'] : ['bed', 'meal'];
+    const hood = pick(spa.hoods);
+    const noun = types[0] === 'bed' ? pick(BED_NOUNS) : pick(MEAL_NOUNS);
+    let elig = ['adults'];
+    if (types.includes('bed')) { if (noun === 'Family Shelter') elig = ['families']; else if (noun === 'Youth Shelter') elig = ['youth']; else elig = [pick(['adults', 'adults', 'adults', 'women', 'men', 'seniors'])]; }
+    else elig = ['all'];
+    const feats = ['showers', 'storage', 'pets', 'access', 'laundry', 'phoneCharge'].filter(() => rnd() < .4);
+    addFacility({
+      id: `g${spa.id}-${i}`, name: `${hood} ${noun}`, hood, spa: spa.id, types, elig, feats,
+      lat: spa.lat + (rnd() - .5) * 2 * spa.spread[0], lng: spa.lng + (rnd() - .5) * 2 * spa.spread[1] + (spa.id === 5 || spa.id === 8 ? spa.spread[1] * .3 : 0),
+      addr: `${ri(100, 14999)} ${pick(STREETS)}, ${hood}`,
+    });
+  }
+});
+// de-duplicate generated names
+const seenNames = {}; FAC.forEach(f => { if (seenNames[f.name]) f.name += ' ' + (++seenNames[f.name]); else seenNames[f.name] = 1; });
+const fac = id => FAC.find(f => f.id === id);
+const HL = fac('hl');
+
+/* status helpers */
+const isBed = f => f.types.includes('bed');
+const isMeal = f => f.types.includes('meal');
+const avail = f => Math.max(0, f.capacity - f.occupied - (f.held || 0));
+function bedStatus(f) { if (f.closed) return 'closed'; const a = avail(f); if (a <= 0) return 'full'; if (a <= Math.max(3, f.capacity * .08)) return 'limited'; return 'open'; }
+function nextService(f) { const s = (f.services || []).filter(s => s.end > SIM_NOW).sort((a, b) => a.start - b.start)[0]; return s ? { s, now: s.start <= SIM_NOW } : null; }
+function mealStatus(f) { if (f.closed) return 'closed'; const n = nextService(f); if (!n) return 'closed'; const left = n.s.prepared - n.s.served; if (left <= 0) return 'full'; if (left < n.s.prepared * .15) return 'limited'; return 'open'; }
+const mealsLeft = f => { const n = nextService(f); return n ? Math.max(0, n.s.prepared - n.s.served) : 0; };
+const statusFor = (f, type) => type === 'meal' ? mealStatus(f) : bedStatus(f);
+const ST_ICON = { open: 'check', limited: 'alert', full: 'x', closed: 'clock' };
+function badge(f, type) {
+  const s = statusFor(f, type);
+  let label;
+  if (type === 'meal') { const n = nextService(f); label = s === 'closed' ? t('doneToday') : s === 'full' ? t('full') : n.now ? t('servingNow') : `${t('next')}: ${fmtTime(n.s.start)}`; if (s === 'limited') label = t('limited'); }
+  else label = t(s);
+  return `<span class="badge s-${s}">${icon(ST_ICON[s], 13)} ${esc(label)}</span>`;
+}
+const util = f => f.capacity ? f.occupied / f.capacity : 0;
+const mealsTotals = f => (f.services || []).reduce((a, s) => ({ p: a.p + s.prepared, s: a.s + s.served }), { p: 0, s: 0 });
+
+/* activity feed */
+const ACTIVITY = [
+  { min: 4, fid: 'ef', text: 'Eastside Family Shelter reported full (0 beds)', ic: 'alert' },
+  { min: 6, fid: 'hl', text: 'Harbor Light Shelter updated beds: 22 open', ic: 'bed' },
+  { min: 9, fid: 'sk', text: 'San Julian Street Shelter logged 3 turn-aways', ic: 'users' },
+  { min: 12, fid: 'fs', text: 'Fifth Street Community Kitchen started dinner service', ic: 'meal' },
+  { min: 27, fid: 'wb', text: 'Westside Bridge Housing submitted Q4 needs survey', ic: 'clipboard' },
+  { min: 41, fid: 'po', text: 'Pasadena Open Door changed hours for Dec 24–26', ic: 'cal' },
+];
+let NOW_TICK = 0;
+function logActivity(f, text, ic = 'info') { ACTIVITY.unshift({ min: 0, fid: f.id, text, ic, tick: ++NOW_TICK }); }
+function bump(f, text, ic) { f.updatedMin = 0; if (text) logActivity(f, text, ic); }
+
+/* Harbor Light operational data */
+(function seedHL() {
+  const beds = Array.from({ length: HL.capacity }, (_, i) => i + 1).sort(() => rnd() - .5).slice(0, HL.occupied).sort((a, b) => a - b);
+  HL.guests = beds.map(b => ({ code: 'G-' + ri(1000, 9999), bed: b, nights: ri(1, 58), inAt: fmtTime(ri(960, 1050)), needs: rnd() < .12 ? ['Lower bunk'] : [] }));
+  HL.guests.sort((a, b) => a.nights - b.nights);
+  HL.occ30 = Array.from({ length: 30 }, (_, i) => clamp(Math.round(86 + i * .55 + (rnd() - .5) * 12), 70, 120)); HL.occ30[29] = HL.occupied;
+  HL.meals14 = Array.from({ length: 14 }, () => ri(300, 380)); HL.meals14[13] = mealsTotals(HL).s;
+  HL.turn30 = 41;
+  const q = ['Q1 2026', 'Q2 2026', 'Q3 2026'];
+  let prev = null; HL.needsHist = q.map(label => { const n = mkNeeds(spaById(4), prev); prev = n.needs; return { label, needs: n.needs }; });
+  HL.needs = { ...HL.needsHist[2].needs }; HL.needsHist[2].needs = HL.needs;
+  HL.funding = mkNeeds(spaById(4), HL.needs).funding;
+  HL.surveyDue = 'Dec 15';
+  HL.submittedQ4 = false;
+})();
+
+/* Provider onboarding pipeline */
+const PIPE = [
+  { id: 'p1', org: "Northridge Women's Refuge", type: 'Shelter', spa: 2, beds: 36, contact: 'intake@example.org', submitted: 'Nov 28', stage: 'applied', checks: { c501: false, site: false, dsa: false } },
+  { id: 'p2', org: 'Compton Community Pantry', type: 'Meal site', spa: 6, beds: 0, contact: 'hello@example.org', submitted: 'Dec 1', stage: 'applied', checks: { c501: false, site: false, dsa: false } },
+  { id: 'p3', org: 'Wilmington Warm Night', type: 'Shelter', spa: 8, beds: 40, contact: 'ops@example.org', submitted: 'Dec 2', stage: 'applied', checks: { c501: false, site: false, dsa: false } },
+  { id: 'p4', org: 'Highland Park Hot Meals', type: 'Meal site', spa: 4, beds: 0, contact: 'team@example.org', submitted: 'Nov 19', stage: 'verifying', checks: { c501: true, site: false, dsa: false } },
+  { id: 'p5', org: 'Pomona Bridge Home', type: 'Shelter', spa: 3, beds: 64, contact: 'director@example.org', submitted: 'Nov 12', stage: 'verifying', checks: { c501: true, site: true, dsa: false } },
+];
+const CHECKS = [['c501', 'Nonprofit status verified (501(c)(3))'], ['site', 'Site visit & safety inspection'], ['dsa', 'Data-sharing agreement signed']];
+const PROGRAMS = [
+  { name: 'Cold Weather Beds Initiative', cat: 'Shelter', sites: 14, budget: 2400000, status: 'Active' },
+  { name: 'Hot Meals Expansion Grant', cat: 'Meals', sites: 22, budget: 850000, status: 'Active' },
+  { name: 'Youth Bridge Pilot', cat: 'Shelter', sites: 4, budget: 600000, status: 'Planning' },
+];
+const USERS = [
+  { name: 'M. Alvarez', org: 'Harbor Light Services', role: 'Organization admin', last: '6 min ago' },
+  { name: 'D. Kim', org: 'Harbor Light Services', role: 'Front desk staff', last: '22 min ago' },
+  { name: 'R. Okafor', org: 'Westside Bridge Housing', role: 'Organization admin', last: '1 h ago' },
+  { name: 'S. Patel', org: 'LA County (Homeless Services)', role: 'Regional analyst', last: '2 h ago' },
+  { name: 'T. Nguyen', org: 'Fifth Street Community Kitchen', role: 'Front desk staff', last: 'Yesterday' },
+];
+const ROLES = ['Organization admin', 'Front desk staff', 'Viewer (read-only)', 'Regional analyst'];
+
+/* ---------- state ---------- */
+const APP = { view: 'public' };
+const P = { screen: 'home', type: 'bed', mode: 'list', filters: new Set(), id: null, travel: 'bus', lang: 'en', low: false, sheet: null, sel: null };
+const NP = { page: 'overview', sv: {}, svNotes: {}, svFund: {}, svOpen: null, guestQ: '' };
+const GOV = { page: 'overview', layers: { bed: true, meal: true, demand: true, stale: false }, spa: 0 };
+
+/* ---------- maps ---------- */
+const MAPS = {};
+/* Esri tiles load even when this file is opened straight from disk (no Referer header) */
+const TILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const TILE_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+const TILE_ATTR = 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
+function destroyMap(k) { if (MAPS[k]) { MAPS[k].remove(); delete MAPS[k]; } }
+function mkMap(k, el, opts = {}) {
+  destroyMap(k);
+  if (!window.L) { el.innerHTML = `<div class="map-fallback"><div>${icon('map', 28)}<br>Map preview needs an internet connection.<br><small>Everything else works offline.</small></div></div>`; return null; }
+  const m = L.map(el, { zoomControl: opts.zoom ?? true, attributionControl: true, maxZoom: 16, ...opts });
+  m.attributionControl.setPrefix(false);
+  L.tileLayer(TILE, { attribution: TILE_ATTR, maxZoom: 16 }).addTo(m);
+  m.createPane('labels'); m.getPane('labels').style.zIndex = 350; m.getPane('labels').style.pointerEvents = 'none';
+  L.tileLayer(TILE_LABELS, { maxZoom: 16, pane: 'labels' }).addTo(m);
+  MAPS[k] = m; return m;
+}
+const meIcon = () => L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+function pinIcon(f, type, sel) {
+  const s = statusFor(f, type); const n = type === 'meal' ? mealsLeft(f) : avail(f);
+  const label = s === 'full' ? '0' : s === 'closed' ? '–' : n > 99 ? '99+' : n;
+  return L.divIcon({ className: '', html: `<div class="pin s-${s} ${sel ? 'sel' : ''}"><span>${label}</span></div>`, iconSize: [34, 34], iconAnchor: [17, 34] });
+}
+
+/* =========================================================
+   PUBLIC APP
+   ========================================================= */
+function nearby(type) {
+  let list = FAC.filter(f => f.types.includes(type)).map(f => ({ f, d: dist(USER, f) }));
+  const F = P.filters;
+  if (F.has('open')) list = list.filter(x => statusFor(x.f, type) === 'open' || statusFor(x.f, type) === 'limited');
+  if (F.has('women')) list = list.filter(x => x.f.elig.some(e => ['adults', 'women', 'all'].includes(e)));
+  if (F.has('family')) list = list.filter(x => x.f.elig.some(e => ['families', 'all'].includes(e)));
+  if (F.has('youth')) list = list.filter(x => x.f.elig.some(e => ['youth', 'adults', 'all'].includes(e)));
+  if (F.has('pets')) list = list.filter(x => x.f.feats.includes('pets'));
+  if (F.has('access')) list = list.filter(x => x.f.feats.includes('access'));
+  return list.sort((a, b) => a.d - b.d).slice(0, 15);
+}
+const ELIG_KEY = { adults: 'eAdults', women: 'eWomen', men: 'eMen', families: 'eFamilies', youth: 'eYouth', seniors: 'eSeniors', all: 'eAll' };
+const MEAL_KEY = { b: 'bf', l: 'lu', d: 'di' };
+
+function card(f, d, type, extra = '') {
+  const s = statusFor(f, type);
+  const n = type === 'meal' ? mealsLeft(f) : avail(f);
+  const stale = f.updatedMin > 1440;
+  const meta = type === 'meal' ? (() => { const ns = nextService(f); return ns ? `${t(MEAL_KEY[ns.s.k])} ${fmtTime(ns.s.start)}–${fmtTime(ns.s.end)}` : t('doneToday'); })() : f.intake;
+  return `<button class="r-card ${extra}" data-act="detail" data-id="${f.id}" data-type="${type}">
+    <div class="r-main">${badge(f, type)}
+      <div class="r-name">${esc(f.name)}</div>
+      <div class="r-meta">${d.toFixed(1)} mi · ${esc(f.hood)} · ${esc(meta)}</div>
+      <div class="r-upd ${stale ? 'stale' : ''}">${icon(stale ? 'alert' : 'clock', 13)} ${stale ? t('stale') : t('updated') + ' ' + ago(f.updatedMin)}</div>
+    </div>
+    <div class="r-stat s-${s}"><b>${s === 'closed' ? '–' : n}</b><span>${s === 'full' ? t('fullShort') : type === 'meal' ? t('mealsLeftShort') : t('bedsOpenShort')}</span></div>
+  </button>`;
+}
+
+function phHome() {
+  const beds = FAC.filter(f => isBed(f) && dist(USER, f) < 3).reduce((a, f) => a + (bedStatus(f) === 'closed' ? 0 : avail(f)), 0);
+  const nextMeals = FAC.filter(f => isMeal(f) && dist(USER, f) < 3 && mealStatus(f) !== 'closed' && mealStatus(f) !== 'full').map(f => nextService(f)).sort((a, b) => a.s.start - b.s.start);
+  const nm = nextMeals.find(n => n.now) || nextMeals[0];
+  const mealTxt = nm ? (nm.now ? `${t(MEAL_KEY[nm.s.k])} · ${t('servingNow').toLowerCase()}` : `${t(MEAL_KEY[nm.s.k])} ${fmtTime(nm.s.start)}`) : '—';
+  const closestBed = FAC.filter(f => isBed(f) && ['open', 'limited'].includes(bedStatus(f))).map(f => ({ f, d: dist(USER, f) })).sort((a, b) => a.d - b.d)[0];
+  const closestMeal = FAC.filter(f => isMeal(f) && ['open', 'limited'].includes(mealStatus(f))).map(f => ({ f, d: dist(USER, f) })).sort((a, b) => a.d - b.d)[0];
+  return `${P.low ? `<div class="lowdata-bar">${icon('signal', 14)} ${t('lowDataOn')}</div>` : ''}
+  <div class="ph-top"><div class="ph-brand">${logo(30)} Roof &amp; Spoon</div>
+    <div class="ph-tools">
+      <button class="pill" data-act="sheet" data-sheet="lang" aria-label="${t('language')}">${icon('globe', 15)} ${P.lang.toUpperCase()}</button>
+      <button class="pill ${P.low ? 'on' : ''}" data-act="low" aria-pressed="${P.low}">${icon('signal', 15)} ${t('lowData')}</button>
+    </div></div>
+  <div class="ph-pad">
+    <div class="ph-loc">${icon('pin', 15)} ${t('near')} ${USER.label} · Downtown LA</div>
+    <h1 class="ph-h1">${t('hello')}</h1>
+    <button class="big-cta cta-bed" data-act="go-list" data-type="bed"><span class="cta-ic">${icon('bed', 30)}</span><span class="grow"><b>${t('findBed')}</b><small>${t('bedsTonight', beds)}</small></span>${icon('right', 24)}</button>
+    <button class="big-cta cta-meal" data-act="go-list" data-type="meal"><span class="cta-ic">${icon('meal', 30)}</span><span class="grow"><b>${t('findMeal')}</b><small>${t('mealNext', mealTxt)}</small></span>${icon('right', 24)}</button>
+    <button class="big-cta soon" disabled aria-disabled="true"><span class="cta-ic">${icon('heart', 22)}</span><span class="grow"><b>${t('mental')}</b><small>${t('soon')}</small></span></button>
+    <div class="help-row">
+      <button class="help-btn crisis" data-act="toast" data-msg="Prototype: this would dial 988 (Suicide & Crisis Lifeline).">${icon('phone', 18)} ${t('crisis')}</button>
+      <button class="help-btn" data-act="toast" data-msg="Prototype: this would dial 211 LA for other services.">${icon('info', 18)} ${t('help211')}</button>
+    </div>
+    ${closestBed ? `<div class="section-label">${t('closestBed')}</div>${card(closestBed.f, closestBed.d, 'bed')}` : ''}
+    ${closestMeal ? `<div class="section-label">${t('closestMeal')}</div>${card(closestMeal.f, closestMeal.d, 'meal')}` : ''}
+  </div>`;
+}
+
+function phList() {
+  const list = nearby(P.type);
+  const chipsDef = P.type === 'bed' ? [['open', 'fOpen'], ['women', 'fWomen'], ['family', 'fFamily'], ['youth', 'fYouth'], ['pets', 'fPets'], ['access', 'fAccess']] : [['open', 'fOpen'], ['family', 'fFamily'], ['access', 'fAccess']];
+  const mapMode = P.mode === 'map' && !P.low;
+  return `<div class="ph-head">
+    <div class="ph-head-row">
+      <button class="back" data-act="home" aria-label="${t('back')}">${icon('left', 22)}</button>
+      <div class="ph-title">${P.type === 'bed' ? t('shelters') : t('meals')}</div>
+      ${P.low ? '' : `<div class="seg" role="group"><button data-act="mode" data-mode="list" aria-pressed="${!mapMode}">${icon('list', 15)} ${t('list')}</button><button data-act="mode" data-mode="map" aria-pressed="${mapMode}">${icon('map', 15)} ${t('map')}</button></div>`}
+    </div>
+    <div class="chips">${chipsDef.map(([k, lbl]) => `<button class="chip" data-act="filter" data-f="${k}" aria-pressed="${P.filters.has(k)}">${t(lbl)}</button>`).join('')}</div>
+  </div>
+  ${P.low ? `<div class="lowdata-bar">${icon('signal', 14)} ${t('lowDataOn')}</div>` : ''}
+  ${mapMode ? `<div class="map-wrap"><div class="ph-map" id="phone-map"></div>
+      <div class="carousel" id="carousel">${list.map(x => card(x.f, x.d, P.type, x.f.id === P.sel ? 'sel' : '')).join('')}</div></div>`
+      : `<div class="count-line">${t('places', list.length)}</div><div class="r-list">${list.length ? list.map(x => card(x.f, x.d, P.type)).join('') : `<p class="muted" style="padding:20px;text-align:center">${t('noResults')}</p>`}</div>`}`;
+}
+function initListMap() {
+  const el = $('#phone-map'); if (!el) return;
+  const list = nearby(P.type);
+  const m = mkMap('phone', el, { zoomControl: false });
+  if (!m) return;
+  L.marker([USER.lat, USER.lng], { icon: meIcon(), interactive: false }).addTo(m);
+  const pts = [[USER.lat, USER.lng]];
+  list.forEach(x => {
+    const mk = L.marker([x.f.lat, x.f.lng], { icon: pinIcon(x.f, P.type, x.f.id === P.sel) }).addTo(m);
+    mk.on('click', () => { P.sel = x.f.id; const c = $(`#carousel [data-id="${x.f.id}"]`); $$('#carousel .r-card').forEach(e => e.classList.remove('sel')); if (c) { c.classList.add('sel'); c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } });
+    if (pts.length < 7) pts.push([x.f.lat, x.f.lng]);
+  });
+  m.fitBounds(pts, { padding: [40, 40], maxZoom: 15 });
+  m.panBy([0, 60], { animate: false });
+}
+
+function phDetail() {
+  const f = fac(P.id); const type = P.type; const d = dist(USER, f);
+  const s = statusFor(f, type); const stale = f.updatedMin > 1440;
+  let big;
+  if (type === 'meal') {
+    const ns = nextService(f);
+    big = ns ? `<div class="d-big"><b>${mealsLeft(f)}</b><span>${t('mealsLeftShort')}</span></div><div class="d-sub">${ns.now ? t('servingNow') : t('next')}: <b>${t(MEAL_KEY[ns.s.k])}</b> ${fmtTime(ns.s.start)} – ${fmtTime(ns.s.end)}</div>` : `<div class="d-big"><b>–</b><span>${t('doneToday')}</span></div>`;
+  } else {
+    big = `<div class="d-big"><b>${s === 'closed' ? '–' : avail(f)}</b><span>${t('bedsOpenShort')} ${t('of')} ${f.capacity}</span></div><div class="d-sub">${esc(f.intake)}</div>`;
+  }
+  return `<div class="ph-head"><div class="ph-head-row"><button class="back" data-act="back-list" aria-label="${t('back')}">${icon('left', 22)}</button><div class="ph-title">${esc(f.name)}</div></div></div>
+  <div class="d-hero">${badge(f, type)}${big}
+    <div class="d-upd ${stale ? 'stale' : ''}">${icon(stale ? 'alert' : 'clock', 14)} ${stale ? t('stale') : t('updated') + ' ' + ago(f.updatedMin)} · ${d.toFixed(1)} mi ${t('away')}</div>
+    ${f.closed ? `<div class="callout" style="margin:12px 0 0">${icon('alert', 18)} ${esc(f.closeReason || 'Temporarily closed')}</div>` : ''}
+    <div class="d-actions"><button class="btn-xl primary" data-act="dirs">${icon('nav', 20)} ${t('directions')}</button><button class="btn-xl ghost" data-act="toast" data-msg="Prototype: this would call ${esc(f.phone)}">${icon('phone', 20)} ${t('call')}</button></div>
+  </div>
+  ${type === 'meal' || isMeal(f) ? `<div class="d-sec"><h4>${t('mealTimes')}</h4>${(f.services || []).map(sv => `<div class="meal-line ${sv.end <= SIM_NOW ? 'past' : sv.start <= SIM_NOW ? 'now' : ''}"><span>${t(MEAL_KEY[sv.k])}</span><span>${fmtTime(sv.start)} – ${fmtTime(sv.end)}</span></div>`).join('')}</div>` : ''}
+  <div class="d-sec"><h4>${type === 'meal' ? t('eligMeal') : t('elig')}</h4><div class="tagset">${f.elig.map(e => `<span class="tag">${t(ELIG_KEY[e])}</span>`).join('')}</div></div>
+  ${f.feats.length ? `<div class="d-sec"><h4>${t('services')}</h4><div class="tagset">${f.feats.map(e => `<span class="tag">${t(e)}</span>`).join('')}</div></div>` : ''}
+  <div class="d-sec"><h4>${t('bring')}</h4>${f.bring.map(b => `<div class="d-row">${icon('check', 18)} ${t(b)}</div>`).join('')}</div>
+  <div class="d-sec"><h4>${t('hours')}</h4><div class="d-row">${icon('clock', 18)} ${esc(isBed(f) ? f.intake : 'Meals as listed above')}</div><div class="d-row">${icon('pin', 18)} ${esc(f.addr)}</div><div class="d-row">${icon('phone', 18)} ${esc(f.phone)}</div></div>
+  <button class="link-btn" data-act="toast" data-msg="Thanks. The provider and the regional team will be notified (prototype).">${t('wrong')}</button>`;
+}
+
+function routes(f) {
+  const d = dist(USER, f);
+  const walk = { k: 'walk', min: Math.max(3, d * 20), cost: t('free'), ok: true };
+  const busMin = 5 + 4 + d * 4.4 + (d > 6 ? 12 : 0) + (d > 18 ? 15 : 0);
+  const bus = { k: 'bus', min: d < .4 ? walk.min : busMin, cost: t('fare'), ok: d >= .4, transfers: d > 6 ? (d > 18 ? 2 : 1) : 0 };
+  const rail = { k: 'rail', min: 6 + 3 + d * 2.5 + 5, cost: t('fare'), ok: !!f.rail && d > .8 };
+  return { walk, bus, rail };
+}
+function routeSteps(f, k) {
+  const d = dist(USER, f); const streets = f.addr.split(',')[0].replace(/^\d+\s*/, '');
+  if (k === 'walk') return [
+    { ic: 'walk', b: `Head ${f.lat > USER.lat ? 'north' : 'south'} on Hill St`, s: `${(d * .45).toFixed(1)} mi` },
+    { ic: 'walk', b: `Turn ${f.lng > USER.lng ? 'right' : 'left'} onto ${streets}`, s: `${(d * .55).toFixed(1)} mi` },
+    { ic: 'pin', b: `Arrive at ${f.name}`, s: f.addr },
+  ];
+  if (k === 'rail') return [
+    { ic: 'walk', b: 'Walk to Pershing Square Station', s: '2 min · entrance on 5th St' },
+    { ic: 'train', cls: 'rail', b: `Take Metro ${f.rail} toward ${f.hood}`, s: `Every 10 min · ${Math.max(2, Math.round(d * 1.2))} stops` },
+    { ic: 'train', cls: 'rail', b: `Get off at ${f.hood} station`, s: 'Use the elevator at the north end' },
+    { ic: 'walk', b: `Walk to ${f.name}`, s: `${Math.max(3, Math.round(d * 2))} min` },
+  ];
+  const r = routes(f).bus;
+  const st = [{ ic: 'walk', b: 'Walk to 5th St & Hill St stop', s: '3 min' },
+    { ic: 'bus', cls: 'bus', b: `Take ${f.bus} toward ${f.hood}`, s: `Every 12 min · next bus in 4 min · ${Math.max(3, Math.round(d * 3))} stops` }];
+  if (r.transfers) st.push({ ic: 'bus', cls: 'bus', b: `Transfer to Metro Local ${BUS_LINES[(f.name.length * 7) % BUS_LINES.length]}`, s: r.transfers > 1 ? '2 transfers on this trip' : 'Same stop, wait about 8 min' });
+  st.push({ ic: 'bus', cls: 'bus', b: `Get off at ${streets}`, s: 'Ring the bell one stop early' }, { ic: 'walk', b: `Walk to ${f.name}`, s: '2 min' });
+  return st;
+}
+function phDirs() {
+  const f = fac(P.id); const R = routes(f);
+  if (!R[P.travel].ok) P.travel = R.bus.ok ? 'bus' : 'walk';
+  const r = R[P.travel];
+  const arrive = fmtTime(Math.round(SIM_NOW + r.min));
+  const modeBtn = (k, ic) => `<button class="mode" data-act="travel" data-k="${k}" aria-pressed="${P.travel === k}" ${R[k].ok ? '' : 'disabled'}>${icon(ic, 20)}<b>${R[k].ok ? fmtMin(R[k].min) : '—'}</b><small>${t(k)}</small></button>`;
+  return `<div class="ph-head"><div class="ph-head-row"><button class="back" data-act="back-detail" aria-label="${t('back')}">${icon('left', 22)}</button><div class="ph-title">${t('directions')}</div></div>
+    <div class="r-meta" style="margin-top:6px">${icon('pin', 14)} ${esc(f.name)} · ${dist(USER, f).toFixed(1)} mi</div></div>
+  <div class="modes">${modeBtn('walk', 'walk')}${modeBtn('bus', 'bus')}${modeBtn('rail', 'train')}</div>
+  ${P.low ? '' : '<div class="route-map" id="route-map"></div>'}
+  <div class="route-sum"><div><b>${fmtMin(r.min)}</b><div class="muted" style="font-size:13px">${r.k === 'walk' && r.min > 60 ? t('notRec') + ' · ' : ''}${r.cost}</div></div><div class="r">${t('depart')}<br>${t('arrive')} <b style="font-size:15px">${arrive}</b></div></div>
+  <ol class="steps">${routeSteps(f, r.k).map(s => `<li><span class="step-ic ${s.cls || ''}">${icon(s.ic, 18)}</span><div><b>${esc(s.b)}</b><small>${esc(s.s)}</small></div></li>`).join('')}</ol>
+  ${P.type === 'bed' ? `<div class="callout">${icon('alert', 18)} <span>${t('callAhead')}</span><button data-act="toast" data-msg="Prototype: this would call ${esc(f.phone)}">${t('call')}</button></div>` : ''}
+  <div style="height:30px"></div>`;
+}
+function initRouteMap() {
+  const el = $('#route-map'); if (!el) return;
+  const f = fac(P.id); const m = mkMap('phone', el, { zoomControl: false, dragging: true });
+  if (!m) return;
+  L.marker([USER.lat, USER.lng], { icon: meIcon(), interactive: false }).addTo(m);
+  L.marker([f.lat, f.lng], { icon: pinIcon(f, P.type, true) }).addTo(m);
+  let path;
+  if (P.travel === 'rail') path = [[USER.lat, USER.lng], [(USER.lat + f.lat) / 2 + .004, (USER.lng + f.lng) / 2 - .004], [f.lat, f.lng]];
+  else path = [[USER.lat, USER.lng], [USER.lat + (f.lat - USER.lat) * .45, USER.lng], [USER.lat + (f.lat - USER.lat) * .45, f.lng], [f.lat, f.lng]];
+  const color = P.travel === 'rail' ? '#3B2FA5' : P.travel === 'bus' ? '#D35E17' : '#12504F';
+  L.polyline(path, { color: '#fff', weight: 8, opacity: .9 }).addTo(m);
+  L.polyline(path, { color, weight: 5, dashArray: P.travel === 'walk' ? '2 9' : null, lineCap: 'round' }).addTo(m);
+  m.fitBounds(path, { padding: [30, 30], maxZoom: 16 });
+}
+function phSheet() {
+  if (P.sheet !== 'lang') return '';
+  return `<div class="sheet-back" data-act="sheet-close"><div class="sheet" data-stop>
+    <div class="grab"></div><h3>${icon('globe', 18)} ${t('language')}</h3>
+    ${LANGS.map(([k, n]) => `<button class="lang-opt" data-act="lang" data-lang="${k}" aria-pressed="${P.lang === k}">${n}${STR[k] ? '' : '<small>in a later phase</small>'}</button>`).join('')}
+  </div></div>`;
+}
+function renderPhone() {
+  destroyMap('phone');
+  const el = $('#phone-screen');
+  const keep = el.scrollTop;
+  const fn = { home: phHome, list: phList, detail: phDetail, dirs: phDirs }[P.screen];
+  el.innerHTML = fn() + phSheet();
+  el.scrollTop = renderPhone.keepScroll ? keep : 0; renderPhone.keepScroll = false;
+  $('#sb-icons').innerHTML = icon('signal', 15) + icon('wifi', 15) + icon('battery', 18);
+  if (P.screen === 'list' && P.mode === 'map' && !P.low) initListMap();
+  if (P.screen === 'dirs' && !P.low) initRouteMap();
+}
+function renderNotes() {
+  $('#public-notes').innerHTML = `
+    <div class="kicker">Experience 1 of 3</div>
+    <h2>Public app</h2>
+    <p>Two big choices, real-time availability, and directions in two taps. No account, no personal data collected.</p>
+    <div class="note-card"><h3>Try it</h3><ul>
+      <li>Tap <b>Find a Bed</b>, then switch <b>List / Map</b>.</li>
+      <li>Open a shelter and tap <b>Get directions</b>. Compare walk, bus and train.</li>
+      <li>Switch the language to <b>Español</b>, or turn on <b>Low data</b>.</li>
+      <li>Check in a guest in the <b>Nonprofit</b> tab, then come back: the bed count drops here.</li>
+    </ul></div>
+    <div class="note-card"><h3>Simulation</h3>
+      <div class="sim-row">${icon('pin', 16)} You are at Pershing Square, Downtown LA</div>
+      <div class="sim-row">${icon('clock', 16)} Thursday, Dec 4 · 5:40 PM</div>
+      <div class="sim-row">${icon('info', 16)} ${FAC.length} fictional providers across LA County</div>
+    </div>
+    <div class="note-card"><h3>Design choices</h3><ul>
+      <li>Targets 44px or larger, high contrast, plain words</li>
+      <li>Status is never color alone: icon + word + number</li>
+      <li>"Updated 6 min ago" on every listing builds trust</li>
+      <li>Stale data is flagged with a "call first" warning</li>
+    </ul></div>`;
+}
+
+/* =========================================================
+   CHARTS (hand-rolled SVG + one shared tooltip)
+   ========================================================= */
+const CHARTS = {}; let CID = 0;
+function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function lineChart({ series, labels, h = 220, yMax, fmt = v => fmtN(v), ref, unit = '' }) {
+  const id = 'c' + (++CID), W = 640, H = h, pl = 40, pr = 18, pt = 12, pb = 26;
+  const max = yMax ?? niceMax(Math.max(...series.flatMap(s => s.values), ref ? ref.value : 0) * 1.05);
+  const n = labels.length;
+  const x = i => pl + (W - pl - pr) * (n === 1 ? .5 : i / (n - 1));
+  const y = v => pt + (H - pt - pb) * (1 - v / max);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = max * i / 4; g += `<line class="grid-l" x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}"/><text class="axis-t" x="${pl - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+  const every = Math.ceil(n / 7);
+  labels.forEach((l, i) => { if (i % every === 0 || i === n - 1) g += `<text class="axis-t" x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(l)}</text>`; });
+  if (ref) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(ref.value)}" y2="${y(ref.value)}" stroke="#6F7E7C" stroke-width="1.5" stroke-dasharray="5 4"/><text class="dlabel" x="${W - pr}" y="${y(ref.value) - 6}" text-anchor="end">${esc(ref.label)}</text>`;
+  series.forEach(s => {
+    const d = s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+    if (s.area) g += `<path d="${d}L${x(n - 1)},${y(0)}L${x(0)},${y(0)}Z" fill="${s.color}" opacity=".08"/>`;
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    g += `<circle cx="${x(n - 1)}" cy="${y(s.values[n - 1])}" r="4" fill="${s.color}" stroke="#fff" stroke-width="2"/>`;
+  });
+  if (series.length > 1) series.forEach(s => { g += `<text class="dlabel" x="${x(n - 1) - 8}" y="${y(s.values[n - 1]) - 9}" text-anchor="end">${esc(s.name)}</text>`; });
+  g += `<line class="xh" x1="0" x2="0" y1="${pt}" y2="${H - pb}" style="display:none"/>`;
+  g += series.map((s, si) => `<circle class="hdot" data-si="${si}" r="5" fill="${s.color}" stroke="#fff" stroke-width="2" style="display:none"/>`).join('');
+  g += `<rect class="hit" x="${pl}" y="${pt}" width="${W - pl - pr}" height="${H - pt - pb}" fill="transparent"/>`;
+  CHARTS[id] = { series, labels, fmt, x, y, W, pl, pr, unit };
+  const legend = series.length > 1 || ref ? `<div class="chart-legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}${ref ? `<span><i class="lg-dash"></i>${esc(ref.label)}</span>` : ''}</div>` : '';
+  return `${legend}<div class="chart" data-chart="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart">${g}</svg></div>`;
+}
+function columnChart({ values, labels, h = 200, color = 'var(--c1)', fmt = v => fmtN(v), tip }) {
+  const W = 640, H = h, pl = 40, pr = 10, pt = 12, pb = 26, n = values.length;
+  const max = niceMax(Math.max(...values) * 1.05);
+  const bw = (W - pl - pr) / n; const w = Math.max(6, bw - 6);
+  const y = v => pt + (H - pt - pb) * (1 - v / max);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = max * i / 4; g += `<line class="grid-l" x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}"/><text class="axis-t" x="${pl - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+  values.forEach((v, i) => {
+    const x0 = pl + i * bw + (bw - w) / 2, y0 = y(v), hh = y(0) - y0, r = Math.min(4, hh);
+    g += `<path d="M${x0},${y(0)}V${y0 + r}Q${x0},${y0} ${x0 + r},${y0}H${x0 + w - r}Q${x0 + w},${y0} ${x0 + w},${y0 + r}V${y(0)}Z" fill="${color}" data-tip="${esc(tip ? tip(v, i) : `<b>${labels[i]}</b><br>${fmt(v)}`)}"/>`;
+    if (i % Math.ceil(n / 7) === 0 || i === n - 1) g += `<text class="axis-t" x="${x0 + w / 2}" y="${H - 6}" text-anchor="middle">${esc(labels[i])}</text>`;
+  });
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Column chart">${g}</svg></div>`;
+}
+const tipEl = () => $('#tip');
+function showTip(html, ev) { const el = tipEl(); el.innerHTML = html; el.style.display = 'block'; const r = el.getBoundingClientRect(); let lx = ev.clientX + 14, ly = ev.clientY + 14; if (lx + r.width > innerWidth - 8) lx = ev.clientX - r.width - 14; if (ly + r.height > innerHeight - 8) ly = ev.clientY - r.height - 14; el.style.left = lx + 'px'; el.style.top = ly + 'px'; }
+function hideTip() { tipEl().style.display = 'none'; }
+document.addEventListener('mousemove', ev => {
+  const tg = ev.target;
+  const hit = tg.closest && tg.closest('.chart [class="hit"], .chart rect.hit');
+  $$('.chart .xh').forEach(l => { if (!hit || !hit.closest('svg').contains(l)) l.style.display = 'none'; });
+  $$('.chart .hdot').forEach(d => { if (!hit || !hit.closest('svg').contains(d)) d.style.display = 'none'; });
+  if (hit) {
+    const wrap = hit.closest('.chart'); const c = CHARTS[wrap.dataset.chart]; const svg = hit.closest('svg');
+    const rect = svg.getBoundingClientRect(); const vx = (ev.clientX - rect.left) / rect.width * c.W;
+    const n = c.labels.length; const i = clamp(Math.round((vx - c.pl) / (c.W - c.pl - c.pr) * (n - 1)), 0, n - 1);
+    const xh = svg.querySelector('.xh'); xh.setAttribute('x1', c.x(i)); xh.setAttribute('x2', c.x(i)); xh.style.display = '';
+    svg.querySelectorAll('.hdot').forEach(d => { const s = c.series[+d.dataset.si]; d.setAttribute('cx', c.x(i)); d.setAttribute('cy', c.y(s.values[i])); d.style.display = ''; });
+    showTip(`<b>${esc(c.labels[i])}</b><br>` + c.series.map(s => `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color};margin-right:6px"></span>${esc(s.name)}: <b>${c.fmt(s.values[i])}${c.unit}</b>`).join('<br>'), ev);
+    return;
+  }
+  const t2 = tg.closest && tg.closest('[data-tip]');
+  if (t2) showTip(t2.dataset.tip, ev); else hideTip();
+});
+
+/* =========================================================
+   NONPROFIT DASHBOARD
+   ========================================================= */
+const NP_NAV = [['overview', 'grid', 'Overview'], ['capacity', 'gauge', 'Capacity'], ['checkins', 'users', 'Check-ins'], ['meals', 'meal', 'Meals'], ['survey', 'clipboard', 'Needs survey'], ['analytics', 'chart', 'Analytics']];
+function npSide() {
+  $('#np-side').innerHTML = `<div class="org"><div class="org-av">HL</div><div><b>Harbor Light Services</b><small>Harbor Light Shelter · Downtown</small></div></div>
+    <nav class="nav">${NP_NAV.map(([k, ic, l]) => `<button data-act="np-page" data-p="${k}" aria-current="${NP.page === k ? 'page' : 'false'}">${icon(ic, 18)} ${l}${k === 'survey' && !HL.submittedQ4 ? '<span class="count">Due</span>' : ''}</button>`).join('')}</nav>
+    <div class="side-foot">${icon('shield', 14)} Guests are tracked by anonymous code only. No names or IDs are stored.</div>`;
+}
+const kpi = (lbl, val, foot, cls = '') => `<div class="card kpi ${cls}"><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="foot">${foot}</div></div>`;
+const liveTag = f => `<span class="live"><i></i> Live on public map · updated ${ago(f.updatedMin)}</span>`;
+function npHead(title, sub, actions = '') { return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div class="row">${actions}${liveTag(HL)}</div></div>`; }
+function bedGrid(f, compact) {
+  const occ = new Set(f.guests.map(g => g.bed));
+  const free = []; for (let b = 1; b <= f.capacity; b++) if (!occ.has(b)) free.push(b);
+  const held = new Set(free.slice(free.length - (f.held || 0)));
+  let cells = '';
+  for (let b = 1; b <= f.capacity; b++) {
+    const st = occ.has(b) ? 'occ' : held.has(b) ? 'held' : 'open';
+    const g = f.guests.find(x => x.bed === b);
+    cells += `<div class="bed ${st}" data-tip="<b>Bed ${b}</b><br>${st === 'occ' ? `Guest ${g.code} · night ${g.nights + 1}` : st === 'held' ? 'Held / out of service' : 'Open'}"></div>`;
+  }
+  return `<div class="legend" style="margin-bottom:10px"><span><i style="background:var(--c1)"></i>Occupied ${f.occupied}</span><span><i style="border:1.5px solid var(--c1);background:#fff"></i>Open ${avail(f)}</span><span><i style="background:repeating-linear-gradient(45deg,#C9C3B8 0 3px,#EDE8DF 3px 6px)"></i>Held ${f.held || 0}</span></div><div class="bedgrid">${cells}</div>`;
+}
+function feedList(items, max = 6) {
+  return `<ul class="feed">${items.slice(0, max).map(a => `<li><span class="dot">${icon(a.ic || 'info', 14)}</span><div>${esc(a.text)}<small>${ago(a.min)}</small></div></li>`).join('') || '<li class="muted">No activity yet.</li>'}</ul>`;
+}
+function npOverview() {
+  const mt = mealsTotals(HL);
+  return npHead('Good evening, Harbor Light', 'Thursday, Dec 4 · Intake opened at 4:00 PM', `<button class="btn primary" data-act="np-checkin">${icon('in', 16)} Check in guest</button>`) +
+    `<div class="grid g-kpi">
+      ${kpi('Total capacity', HL.capacity, `${icon('bed', 14)} beds`)}
+      ${kpi('Checked in', HL.occupied, `${Math.round(util(HL) * 100)}% occupied`)}
+      ${kpi('Available', avail(HL), `${badge(HL, 'bed')}`, 'accent')}
+      ${kpi('Meals served today', `${mt.s}<span style="font-size:16px;color:var(--ink-3)"> / ${mt.p}</span>`, `Dinner at 6:00 PM`)}
+      ${kpi('Turned away (7 days)', HL.turn7, 'Counts toward unmet demand', HL.turn7 > 10 ? 'warn' : '')}
+    </div>
+    <div class="grid g-2" style="margin-top:16px">
+      <div class="card"><div class="card-h"><div><h3>Tonight's beds</h3><div class="sub">Hover a bed for details</div></div><button class="btn sm" data-act="np-page" data-p="capacity">Manage capacity</button></div>${bedGrid(HL)}</div>
+      <div class="card"><div class="card-h"><h3>Recent activity</h3></div>${feedList(ACTIVITY.filter(a => a.fid === 'hl'), 6)}
+        <div class="row" style="margin-top:12px"><button class="btn sm" data-act="np-page" data-p="meals">${icon('meal', 14)} Record meals</button><button class="btn sm" data-act="np-page" data-p="survey">${icon('clipboard', 14)} Needs survey</button></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="card-h"><div><h3>Occupancy, last 30 days</h3><div class="sub">Beds filled each night</div></div></div>
+      ${lineChart({ series: [{ name: 'Occupied beds', color: '#00897B', values: HL.occ30, area: true }], labels: days(30), ref: { value: HL.capacity, label: 'Capacity' }, h: 200 })}</div>`;
+}
+function days(n) { const out = []; const base = new Date(2026, 11, 4); for (let i = n - 1; i >= 0; i--) { const d = new Date(base); d.setDate(d.getDate() - i); out.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })); } return out; }
+function npCapacity() {
+  const elig = [['adults', 'Adults 18+'], ['women', 'Women only'], ['men', 'Men 18+'], ['families', 'Families'], ['youth', 'Youth 18–24'], ['seniors', 'Seniors 55+']];
+  const feats = [['showers', 'Showers'], ['storage', 'Storage'], ['pets', 'Pets allowed'], ['access', 'Wheelchair access'], ['laundry', 'Laundry'], ['phoneCharge', 'Phone charging']];
+  const d = dist(USER, HL);
+  return npHead('Capacity', 'Every change publishes to the public map instantly.') + `
+  <div class="grid g-2">
+    <div class="grid">
+      <div class="card"><div class="card-h"><h3>Beds</h3></div>
+        <div class="field-row"><div><b>Total beds</b><small>Permanent capacity for this site</small></div><div class="stepper"><button data-act="np-step" data-k="capacity" data-d="-1" aria-label="Decrease">−</button><span>${HL.capacity}</span><button data-act="np-step" data-k="capacity" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="field-row"><div><b>Held / out of service</b><small>Reserved, broken or being cleaned</small></div><div class="stepper"><button data-act="np-step" data-k="held" data-d="-1" aria-label="Decrease">−</button><span>${HL.held}</span><button data-act="np-step" data-k="held" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="field-row"><div><b>Occupied</b><small>From check-ins and check-outs</small></div><div class="row"><b style="font-size:18px">${HL.occupied}</b><button class="btn sm" data-act="np-page" data-p="checkins">Check-ins ${icon('right', 14)}</button></div></div>
+        <div class="field-row"><div><b>Available tonight</b><small>What people see in the app</small></div><div class="row"><b style="font-size:28px;color:var(--brand)">${avail(HL)}</b>${badge(HL, 'bed')}</div></div>
+      </div>
+      <div class="card"><div class="card-h"><h3>Status</h3></div>
+        <div class="field-row"><div><b>Operating status</b><small>${HL.closed ? 'Hidden from "Open now" results' : 'Accepting guests'}</small></div>
+          <div class="toggle"><button data-act="np-open" data-v="open" aria-pressed="${!HL.closed}">Open</button><button class="closed" data-act="np-open" data-v="closed" aria-pressed="${HL.closed}">Temporarily closed</button></div></div>
+        ${HL.closed ? `<label class="lbl" for="close-reason">Reason shown to the public</label><select class="input" id="close-reason" data-input="close-reason">${['Closed for maintenance until 8:00 PM', 'Closed due to weather emergency', 'Closed for staff shortage tonight', 'Closed for holiday'].map(r => `<option ${HL.closeReason === r ? 'selected' : ''}>${r}</option>`).join('')}</select>` : ''}
+        <label class="lbl" for="intake">Intake hours</label><input class="input" id="intake" value="${esc(HL.intake)}" data-input="intake">
+      </div>
+      <div class="card"><div class="card-h"><h3>Who you serve</h3></div>
+        <div class="row">${elig.map(([k, l]) => `<button class="checkchip" data-act="np-elig" data-k="${k}" aria-pressed="${HL.elig.includes(k)}">${HL.elig.includes(k) ? icon('check', 14) : ''} ${l}</button>`).join('')}</div>
+        <label class="lbl">Services</label>
+        <div class="row">${feats.map(([k, l]) => `<button class="checkchip" data-act="np-feat" data-k="${k}" aria-pressed="${HL.feats.includes(k)}">${HL.feats.includes(k) ? icon('check', 14) : ''} ${l}</button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="card" style="align-self:start"><div class="card-h"><div><h3>Public preview</h3><div class="sub">Exactly how this listing looks in the app</div></div></div>
+      <div class="preview-card">${(() => { const save = P.lang; P.lang = 'en'; const h = card(HL, d, 'bed'); P.lang = save; return h; })()}</div>
+      <p class="note">${icon('info', 14)} Listings not updated in 24 hours show a "call first" warning to the public, so frequent updates matter.</p>
+      <button class="btn" style="margin-top:8px" data-act="view" data-view="public" data-then="hl">${icon('right', 14)} Open in the public app</button>
+    </div>
+  </div>`;
+}
+function npCheckins() {
+  const q = NP.guestQ.trim().toUpperCase();
+  const rows = HL.guests.filter(g => !q || g.code.includes(q) || String(g.bed) === q);
+  return npHead('Check-ins', `${HL.occupied} guests tonight · ${avail(HL)} beds open`,
+    `<button class="btn" data-act="np-turn">${icon('users', 16)} Log turn-away</button><button class="btn primary" data-act="np-checkin">${icon('in', 16)} Check in guest</button>`) + `
+  <div class="grid g-2">
+    <div class="card"><div class="card-h"><h3>Guests tonight</h3><input class="input" style="max-width:220px" placeholder="Search code or bed" value="${esc(NP.guestQ)}" data-input="guest-q" aria-label="Search guests"></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Guest code</th><th class="num">Bed</th><th>Checked in</th><th class="num">Night</th><th>Notes</th><th></th></tr></thead><tbody>
+      ${rows.slice(0, 14).map(g => `<tr><td class="mono">${g.code}</td><td class="num">${g.bed}</td><td>${g.nights === 0 ? '<b>Just now</b>' : `${g.inAt}`}</td><td class="num">${g.nights + 1}</td><td>${g.needs.map(n => `<span class="tag">${esc(n)}</span>`).join(' ')}</td><td style="text-align:right"><button class="btn sm" data-act="np-checkout" data-code="${g.code}">${icon('out', 14)} Check out</button></td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="muted" style="margin:10px 0 0;font-size:12px">Showing ${Math.min(14, rows.length)} of ${rows.length}</p></div>
+    <div class="card" style="align-self:start"><div class="card-h"><h3>Bed map</h3></div>${bedGrid(HL)}</div>
+  </div>`;
+}
+function npMeals() {
+  const mt = mealsTotals(HL);
+  return npHead('Meals', 'Track meals prepared and served. Remaining meals show in the app.') + `
+  <div class="grid g-kpi">${kpi('Prepared today', mt.p, 'Across 3 services')}${kpi('Served', mt.s, `${Math.round(mt.s / mt.p * 100)}% of prepared`)}${kpi('Remaining', mt.p - mt.s, 'Available tonight', 'accent')}</div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><h3>Today's services</h3></div>
+    ${HL.services.map((s, i) => { const st = s.end <= SIM_NOW ? 'Done' : s.start <= SIM_NOW ? 'Serving now' : `Starts ${fmtTime(s.start)}`; return `
+      <div class="field-row" style="flex-wrap:wrap"><div style="min-width:180px"><b>${STR.en[MEAL_KEY[s.k]]}</b><small>${fmtTime(s.start)} – ${fmtTime(s.end)} · ${st}</small></div>
+        <div style="flex:1;min-width:160px"><div class="progress"><i style="width:${s.served / s.prepared * 100}%"></i></div><small class="muted">${s.served} of ${s.prepared} served</small></div>
+        <div class="row"><span class="muted" style="font-size:12px">Prepared</span><div class="stepper"><button data-act="np-meal" data-i="${i}" data-k="prepared" data-d="-10" aria-label="Fewer prepared">−</button><span>${s.prepared}</span><button data-act="np-meal" data-i="${i}" data-k="prepared" data-d="10" aria-label="More prepared">+</button></div>
+        ${s.end > SIM_NOW ? `<button class="btn sm" data-act="np-meal" data-i="${i}" data-k="served" data-d="1">+1 served</button><button class="btn sm" data-act="np-meal" data-i="${i}" data-k="served" data-d="10">+10 served</button>` : ''}</div></div>`; }).join('')}
+  </div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><div><h3>Meals served, last 14 days</h3><div class="sub">All services combined</div></div></div>${columnChart({ values: HL.meals14, labels: days(14) })}</div>`;
+}
+function npSurvey() {
+  const answered = CATS.filter(c => NP.sv[c.id]).length;
+  if (HL.submittedQ4) return npHead('Needs survey', 'Q4 2026 · submitted') + `<div class="card" style="max-width:640px"><div class="row" style="gap:14px"><span class="insight ii" style="background:var(--good-bg);color:var(--good);width:44px;height:44px;border-radius:12px;display:grid;place-items:center">${icon('check', 24)}</span><div><h3 style="margin:0">Thank you. Your Q4 survey is in.</h3><p class="muted" style="margin:4px 0 0">It is now part of the LA regional funding view. Critical needs are flagged to the county team.</p></div></div>
+    <div class="row" style="margin-top:16px"><button class="btn" data-act="np-resurvey">Edit answers</button><button class="btn primary" data-act="view" data-view="gov" data-gpage="funding">See it on the regional dashboard ${icon('right', 14)}</button></div></div>`;
+  return npHead('Needs survey', `Q4 2026 · due ${HL.surveyDue} · ${answered} of ${CATS.length} answered`, `<button class="btn" data-act="sv-copy">Copy last quarter</button>`) + `
+  <div class="card"><div class="card-h"><div><h3>How supported is each area right now?</h3><div class="sub">Rate each category. Add context and a funding estimate where it helps.</div></div></div>
+    <div class="scale-key">${SCALE.map(s => `<span><i style="background:${s.bg}"></i>${s.v} ${s.label}</span>`).join('')}</div>
+    ${CATS.map(c => { const v = NP.sv[c.id]; return `<div class="sv-row"><div class="sv-top"><div class="sv-name"><b>${esc(c.name)}</b><small>Last quarter: ${HL.needsHist[2].needs[c.id] ? scaleFor(HL.needsHist[2].needs[c.id]).label : 'not asked'}</small></div>
+      <div class="row"><div class="scale" role="radiogroup" aria-label="${esc(c.name)}">${SCALE.map(s => `<button data-act="sv-score" data-c="${c.id}" data-v="${s.v}" aria-pressed="${v === s.v}" title="${s.label}" style="${v === s.v ? `background:${s.bg};color:${s.fg}` : ''}">${s.v}</button>`).join('')}</div>
+      <button class="btn sm" data-act="sv-open" data-c="${c.id}">${NP.svOpen === c.id ? 'Hide' : 'Add'} details</button></div></div>
+      ${v ? `<div style="font-size:12px;font-weight:700;margin-top:6px;color:var(--ink-2)">${scaleFor(v).label}</div>` : ''}
+      ${NP.svOpen === c.id ? `<div class="sv-extra"><textarea class="input" placeholder="What is short, and what would help?" data-input="sv-note" data-c="${c.id}">${esc(NP.svNotes[c.id] || '')}</textarea><div><label class="lbl" style="margin-top:0">Estimated funding needed</label><input class="input" inputmode="numeric" placeholder="$0" value="${NP.svFund[c.id] ? '$' + fmtN(NP.svFund[c.id]) : ''}" data-input="sv-fund" data-c="${c.id}"></div></div>` : ''}
+    </div>`; }).join('')}
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><span class="muted" style="font-size:12px">${answered < CATS.length ? `${CATS.length - answered} left to answer` : 'All answered'}</span><button class="btn primary" data-act="sv-submit" ${answered < CATS.length ? 'disabled' : ''}>Submit survey</button></div>
+  </div>`;
+}
+function npAnalytics() {
+  const avgU = Math.round(HL.occ30.reduce((a, b) => a + b, 0) / 30 / HL.capacity * 100);
+  const nights = HL.occ30.reduce((a, b) => a + b, 0);
+  const hist = [...HL.needsHist.map(h => ({ label: h.label, needs: h.needs })), ...(HL.submittedQ4 ? [{ label: 'Q4 2026', needs: HL.needs }] : [])];
+  return npHead('Analytics', 'Last 30 days unless noted') + `
+  <div class="grid g-kpi">${kpi('Average occupancy', avgU + '%', '30-day average')}${kpi('Nights of shelter', fmtN(nights), 'Bed-nights provided')}${kpi('Meals served', fmtN(HL.meals14.reduce((a, b) => a + b, 0)), 'Last 14 days')}${kpi('Turn-aways', HL.turn30, 'People we could not house', 'warn')}</div>
+  <div class="grid g-2e" style="margin-top:16px">
+    <div class="card"><div class="card-h"><div><h3>Occupancy</h3><div class="sub">Beds filled each night</div></div></div>${lineChart({ series: [{ name: 'Occupied beds', color: '#00897B', values: HL.occ30, area: true }], labels: days(30), ref: { value: HL.capacity, label: 'Capacity' }, h: 220 })}</div>
+    <div class="card"><div class="card-h"><div><h3>Meals served</h3><div class="sub">Per day, all services</div></div></div>${columnChart({ values: HL.meals14, labels: days(14), h: 220 })}</div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><div><h3>Needs over time</h3><div class="sub">From your quarterly surveys. Darker means greater need.</div></div></div>
+    <div class="tbl-wrap"><table class="heat"><thead><tr><th></th>${hist.map(h => `<th>${h.label}</th>`).join('')}</tr></thead><tbody>
+    ${CATS.map(c => `<tr><th class="rowh">${esc(c.name)}</th>${hist.map(h => { const v = h.needs[c.id]; if (!v) return '<td style="background:var(--surface-3);color:var(--ink-3)">–</td>'; const s = scaleFor(v); return `<td style="background:${s.bg};color:${s.fg};cursor:default" data-tip="<b>${esc(c.short)} · ${h.label}</b><br>${v} — ${s.label}">${v}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div><div class="scale-key" style="margin-top:10px">${SCALE.map(s => `<span><i style="background:${s.bg}"></i>${s.v} ${s.label}</span>`).join('')}</div></div>`;
+}
+/* dashboards are English-only; the phone's language setting must not leak into them */
+function withEn(fn) { const s = P.lang; P.lang = 'en'; try { return fn(); } finally { P.lang = s; } }
+function renderNP() {
+  withEn(() => {
+    npSide();
+    $('#np-main').innerHTML = ({ overview: npOverview, capacity: npCapacity, checkins: npCheckins, meals: npMeals, survey: npSurvey, analytics: npAnalytics })[NP.page]();
+  });
+}
+function openCheckin() {
+  const occ = new Set(HL.guests.map(g => g.bed)); const free = []; for (let b = 1; b <= HL.capacity; b++) if (!occ.has(b)) free.push(b);
+  const usable = free.slice(0, free.length - (HL.held || 0));
+  if (!usable.length) { toast('No open beds. Log a turn-away instead so the county sees the demand.', 'alert'); return; }
+  const code = 'G-' + ri(1000, 9999);
+  modal('Check in a guest', `
+    <label class="lbl" for="ci-code">Guest code</label>
+    <div class="row" style="flex-wrap:nowrap"><input class="input mono" id="ci-code" value="${code}"><button class="btn" data-act="toast" data-msg="Prototype: would scan the guest's Roof & Spoon card or QR code.">Scan card</button></div>
+    <label class="lbl" for="ci-bed">Bed</label>
+    <select class="input" id="ci-bed">${usable.map(b => `<option value="${b}">Bed ${b}</option>`).join('')}</select>
+    <label class="lbl">Needs (optional)</label>
+    <div class="row">${['Lower bunk', 'Accessible bed', 'Has a pet', 'Medical follow-up'].map(n => `<button class="checkchip" data-act="chip-toggle" aria-pressed="false" data-v="${n}">${n}</button>`).join('')}</div>
+    <p class="note">${icon('shield', 14)} No names, dates of birth or ID numbers are stored. The code links visits without identifying the person.</p>`,
+    `<button class="btn" data-act="modal-close">Cancel</button><button class="btn primary" data-act="np-checkin-confirm">${icon('check', 16)} Check in</button>`);
+}
+
+/* =========================================================
+   GOVERNMENT DASHBOARD
+   ========================================================= */
+const GOV_NAV = [['overview', 'map', 'Regional overview'], ['capacity', 'gauge', 'Capacity & utilization'], ['funding', 'dollar', 'Funding needs'], ['providers', 'users', 'Providers & onboarding']];
+function govSide() {
+  const pending = PIPE.filter(p => p.stage !== 'active').length;
+  $('#gov-side').innerHTML = `<div class="org"><div class="org-av" style="background:#2B3E63">${icon('gov', 20)}</div><div><b>Los Angeles Region</b><small>County & city partners</small></div></div>
+    <nav class="nav">${GOV_NAV.map(([k, ic, l]) => `<button data-act="gov-page" data-p="${k}" aria-current="${GOV.page === k ? 'page' : 'false'}">${icon(ic, 18)} ${l}${k === 'providers' && pending ? `<span class="count">${pending}</span>` : ''}</button>`).join('')}</nav>
+    <div class="side-foot">${icon('info', 14)} Aggregated, de-identified data from ${FAC.length} participating providers.</div>`;
+}
+function spaStats() {
+  return SPAS.map(s => {
+    const fs = FAC.filter(f => f.spa === s.id);
+    const beds = fs.filter(isBed);
+    const cap = beds.reduce((a, f) => a + f.capacity, 0), occ = beds.reduce((a, f) => a + f.occupied, 0), open = beds.reduce((a, f) => a + (f.closed ? 0 : avail(f)), 0);
+    const turn = beds.reduce((a, f) => a + f.turn7, 0);
+    const meals = fs.filter(isMeal).reduce((a, f) => a + mealsTotals(f).s, 0);
+    const surveyed = fs.filter(f => f.surveyed);
+    const needs = {}; CATS.forEach(c => { const vals = surveyed.map(f => f.needs[c.id]).filter(Boolean); needs[c.id] = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; });
+    const funding = surveyed.reduce((a, f) => a + Object.values(f.funding).reduce((x, y) => x + y, 0), 0);
+    return { spa: s, fs, cap, occ, open, turn, meals, util: cap ? occ / cap : 0, needs, funding, surveyed: surveyed.length, sites: fs.length };
+  });
+}
+function govHead(title, sub, actions = '') { return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div class="row">${actions}<span class="live"><i></i> Live · ${FAC.filter(f => f.updatedMin < 1440).length} of ${FAC.length} providers reported today</span></div></div>`; }
+function govOverview() {
+  const st = spaStats();
+  const cap = st.reduce((a, s) => a + s.cap, 0), occ = st.reduce((a, s) => a + s.occ, 0), open = st.reduce((a, s) => a + s.open, 0), turn = st.reduce((a, s) => a + s.turn, 0), meals = st.reduce((a, s) => a + s.meals, 0);
+  const crit = FAC.filter(f => f.surveyed && Object.values(f.needs).some(v => v === 5)).length;
+  const full = FAC.filter(f => isBed(f) && bedStatus(f) === 'full');
+  const stale = FAC.filter(f => f.updatedMin > 1440);
+  return govHead('Regional overview', 'All 8 Service Planning Areas · Thursday, Dec 4, 5:40 PM') + `
+  <div class="grid g-kpi">
+    ${kpi('Shelter beds', fmtN(cap), `${FAC.filter(isBed).length} shelters`)}
+    ${kpi('Open tonight', fmtN(open), 'Available right now', 'accent')}
+    ${kpi('Utilization', Math.round(occ / cap * 100) + '%', 'Countywide, tonight')}
+    ${kpi('Meals served today', fmtN(meals), `${FAC.filter(isMeal).length} meal sites`)}
+    ${kpi('Turn-aways (7 days)', fmtN(turn), 'Unmet demand logged', 'warn')}
+    ${kpi('Critical needs', crit, 'Providers with a 5 rating')}
+  </div>
+  <div class="grid g-2" style="margin-top:16px">
+    <div class="card"><div class="card-h"><div><h3>Resource map</h3><div class="sub">Click a site for details</div></div></div>
+      <div class="map-tools">
+        ${[['bed', 'Shelters'], ['meal', 'Meal sites'], ['demand', 'Unmet demand'], ['stale', 'Stale reports']].map(([k, l]) => `<button class="checkchip" data-act="gov-layer" data-k="${k}" aria-pressed="${GOV.layers[k]}">${GOV.layers[k] ? icon('check', 14) : ''} ${l}</button>`).join('')}
+        <select class="input" style="width:auto;margin-left:auto" data-input="gov-spa" aria-label="Service Planning Area"><option value="0">All SPAs</option>${SPAS.map(s => `<option value="${s.id}" ${GOV.spa === s.id ? 'selected' : ''}>SPA ${s.id} · ${s.name}</option>`).join('')}</select>
+      </div>
+      <div style="position:relative"><div class="gov-map" id="gov-map"></div>
+        <div class="map-legend"><div><i style="background:var(--good)"></i>Open</div><div><i style="background:#E3A008"></i>Few left</div><div><i style="background:var(--crit)"></i>Full</div><div><i style="background:rgba(211,94,23,.35)"></i>Unmet demand</div><div style="color:var(--ink-3)">Larger circle = more beds</div></div></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="card-h"><h3>Needs attention</h3></div>
+        <ul class="feed">
+          <li><span class="dot" style="background:var(--crit-bg);color:var(--crit)">${icon('x', 14)}</span><div><b>${full.length} shelters are full</b><small>${full.slice(0, 3).map(f => esc(f.name)).join(', ')}${full.length > 3 ? '…' : ''}</small></div></li>
+          <li><span class="dot" style="background:var(--warn-bg);color:var(--warn)">${icon('clock', 14)}</span><div><b>${stale.length} providers have not reported in 24 h</b><small>Public listings show a "call first" warning</small></div></li>
+          <li><span class="dot" style="background:var(--accent-soft);color:var(--accent-ink)">${icon('alert', 14)}</span><div><b>${crit} providers flagged a critical need</b><small><a href="#" data-act="gov-page" data-p="funding">Review funding needs</a></small></div></li>
+          <li><span class="dot">${icon('users', 14)}</span><div><b>${PIPE.filter(p => p.stage !== 'active').length} provider applications waiting</b><small><a href="#" data-act="gov-page" data-p="providers">Review onboarding</a></small></div></li>
+        </ul></div>
+      <div class="card"><div class="card-h"><h3>Live activity</h3></div>${feedList(ACTIVITY, 6)}</div>
+    </div>
+  </div>`;
+}
+function initGovMap() {
+  const el = $('#gov-map'); if (!el) return;
+  const m = mkMap('gov', el, { scrollWheelZoom: false });
+  if (!m) return;
+  const colorOf = s => ({ open: '#1D7444', limited: '#E3A008', full: '#B3261E', closed: '#5F6B6A' }[s]);
+  const show = FAC.filter(f => !GOV.spa || f.spa === GOV.spa);
+  if (GOV.layers.demand) show.filter(f => f.turn7 > 0).forEach(f => L.circle([f.lat, f.lng], { radius: 400 + f.turn7 * 110, stroke: false, fillColor: '#D35E17', fillOpacity: .22, interactive: false }).addTo(m));
+  show.forEach(f => {
+    const bed = isBed(f);
+    if (bed && !GOV.layers.bed && !(isMeal(f) && GOV.layers.meal)) return;
+    if (!bed && !GOV.layers.meal) return;
+    const s = bed ? bedStatus(f) : mealStatus(f);
+    const stale = f.updatedMin > 1440;
+    const c = L.circleMarker([f.lat, f.lng], { radius: bed ? 5 + Math.sqrt(f.capacity) / 1.6 : 5, color: GOV.layers.stale && stale ? '#172625' : '#fff', weight: GOV.layers.stale && stale ? 3 : 1.5, fillColor: bed ? colorOf(s) : '#fff', fillOpacity: .9 });
+    if (!bed) c.setStyle({ color: colorOf(s), weight: 3 });
+    c.bindPopup(`<b>${esc(f.name)}</b><br>SPA ${f.spa} · ${esc(spaById(f.spa).name)}<br>${bed ? `${f.occupied} / ${f.capacity} beds · <b>${Math.round(util(f) * 100)}% full</b><br>` : ''}${isMeal(f) ? `${mealsTotals(f).s} meals served today<br>` : ''}${f.turn7 ? `<span style="color:#A9490C">${f.turn7} turn-aways this week</span><br>` : ''}<span style="color:#6F7E7C">Updated ${ago(f.updatedMin)}</span>`);
+    c.addTo(m);
+  });
+  const pts = show.map(f => [f.lat, f.lng]);
+  if (pts.length) m.fitBounds(pts, { padding: [24, 24] });
+}
+function govCapacity() {
+  const st = spaStats();
+  const hot = [...st].sort((a, b) => b.turn - a.turn)[0];
+  const room = [...st].sort((a, b) => b.open - a.open)[0];
+  const underused = FAC.filter(f => isBed(f) && util(f) < .7 && !f.closed).sort((a, b) => util(a) - util(b)).slice(0, 6);
+  const trend = Array.from({ length: 12 }, (_, i) => Math.round((80 + i * 1.1 + Math.sin(i) * 1.5) * 10) / 10);
+  const cap = st.reduce((a, s) => a + s.cap, 0), occ = st.reduce((a, s) => a + s.occ, 0); trend[11] = Math.round(occ / cap * 1000) / 10;
+  const weeks = Array.from({ length: 12 }, (_, i) => { const d = new Date(2026, 11, 4); d.setDate(d.getDate() - (11 - i) * 7); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); });
+  const maxCap = Math.max(...st.map(s => s.cap));
+  return govHead('Capacity & utilization', 'Where beds are, where they are not, and where people are being turned away') + `
+  <div class="grid g-2e">
+    <div class="insight"><span class="ii" style="background:var(--crit-bg);color:var(--crit)">${icon('alert', 18)}</span><div><b>${hot.spa.name} is under the most pressure</b><p>${Math.round(hot.util * 100)}% full with ${hot.turn} turn-aways in 7 days. Highest unmet demand in the county.</p></div></div>
+    <div class="insight"><span class="ii" style="background:var(--good-bg);color:var(--good)">${icon('bed', 18)}</span><div><b>${room.spa.name} has room: ${room.open} open beds tonight</b><p>Transport vouchers from high-pressure areas could fill these beds before new capacity is funded.</p></div></div>
+  </div>
+  <div class="grid g-2e" style="margin-top:16px">
+    <div class="card"><div class="card-h"><div><h3>Beds by Service Planning Area</h3><div class="sub">Tonight</div></div></div>
+      <div class="chart-legend"><span><i class="sq" style="background:var(--c1)"></i>Occupied</span><span><i class="sq" style="background:var(--c2)"></i>Open</span></div>
+      ${st.map(s => `<div class="hbar"><span>${s.spa.id} · ${esc(s.spa.name)}</span><div class="track" style="width:${s.cap / maxCap * 100}%"><div class="seg1" style="width:${s.cap ? s.occ / s.cap * 100 : 0}%" data-tip="<b>${esc(s.spa.name)}</b><br>Occupied: ${fmtN(s.occ)}"></div><div class="seg2" style="flex:1;border-radius:0 4px 4px 0" data-tip="<b>${esc(s.spa.name)}</b><br>Open: ${fmtN(s.open)}"></div></div><span class="v">${Math.round(s.util * 100)}%</span></div>`).join('')}
+    </div>
+    <div class="card"><div class="card-h"><div><h3>Countywide utilization</h3><div class="sub">Weekly average, last 12 weeks</div></div></div>
+      ${lineChart({ series: [{ name: 'Utilization', color: '#00897B', values: trend, area: true }], labels: weeks, yMax: 100, fmt: v => Math.round(v) + '%', ref: { value: 95, label: 'Target ceiling 95%' }, h: 240 })}</div>
+  </div>
+  <div class="grid g-2e" style="margin-top:16px">
+    <div class="card"><div class="card-h"><div><h3>Coverage by area</h3><div class="sub">Sorted by unmet demand</div></div></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>SPA</th><th class="num">Beds</th><th class="num">Open</th><th class="num">Full</th><th class="num">Turn-aways (7d)</th></tr></thead><tbody>
+      ${[...st].sort((a, b) => b.turn - a.turn).map(s => `<tr><td><b>${s.spa.id}</b> · ${esc(s.spa.name)}</td><td class="num">${fmtN(s.cap)}</td><td class="num">${fmtN(s.open)}</td><td class="num">${Math.round(s.util * 100)}%</td><td class="num">${s.turn > 40 ? `<span class="badge s-full">${icon('alert', 12)} ${s.turn}</span>` : s.turn}</td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="card"><div class="card-h"><div><h3>Underused shelters</h3><div class="sub">Under 70% full tonight</div></div></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Shelter</th><th>SPA</th><th class="num">Open beds</th><th class="num">Full</th></tr></thead><tbody>
+      ${underused.map(f => `<tr><td>${esc(f.name)}<br><small class="muted">${esc(t(ELIG_KEY[f.elig[0]]))}</small></td><td>${f.spa}</td><td class="num">${avail(f)}</td><td class="num">${Math.round(util(f) * 100)}%</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="note">${icon('info', 14)} Often a mismatch, not a surplus: eligibility rules (e.g. families only) or distance keep these beds empty.</p></div>
+  </div>`;
+}
+function govFunding() {
+  const st = spaStats();
+  const byCat = CATS.map(c => ({ c, total: FAC.filter(f => f.surveyed).reduce((a, f) => a + (f.funding[c.id] || 0), 0) })).sort((a, b) => b.total - a.total);
+  const maxCat = Math.max(...byCat.map(x => x.total), 1);
+  const totalAsk = byCat.reduce((a, x) => a + x.total, 0);
+  const critical = FAC.filter(f => f.surveyed).flatMap(f => CATS.filter(c => f.needs[c.id] === 5).map(c => ({ f, c, amt: f.funding[c.id] }))).sort((a, b) => b.amt - a.amt).slice(0, 8);
+  const respond = FAC.filter(f => f.surveyed).length;
+  return govHead('Funding needs', 'From quarterly provider needs surveys (1 = fully supported, 5 = critical)') + `
+  <div class="grid g-kpi">${kpi('Funding requested', fmt$(totalAsk), 'Estimated by providers this quarter', 'accent')}${kpi('Survey response', Math.round(respond / FAC.length * 100) + '%', `${respond} of ${FAC.length} providers`)}${kpi('Critical ratings', FAC.filter(f => f.surveyed).reduce((a, f) => a + Object.values(f.needs).filter(v => v === 5).length, 0), 'Category ratings of 5')}${kpi('Top need', byCat[0].c.short, fmt$(byCat[0].total) + ' requested')}</div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><div><h3>Average need by area and category</h3><div class="sub">Click a cell to see the providers behind it</div></div></div>
+    <div class="tbl-wrap"><table class="heat"><thead><tr><th></th>${CATS.map(c => `<th>${esc(c.short)}</th>`).join('')}</tr></thead><tbody>
+    ${st.map(s => `<tr><th class="rowh">${s.spa.id} · ${esc(s.spa.name)}</th>${CATS.map(c => { const v = s.needs[c.id]; if (v == null) return '<td style="background:var(--surface-3);color:var(--ink-3)">–</td>'; const sc = scaleFor(v); return `<td style="background:${sc.bg};color:${sc.fg}" data-act="gov-cell" data-s="${s.spa.id}" data-c="${c.id}" data-tip="<b>${esc(s.spa.name)} · ${esc(c.short)}</b><br>Average ${v.toFixed(1)} — ${sc.label}<br>${s.surveyed} providers responded">${v.toFixed(1)}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <div class="scale-key" style="margin-top:10px">${SCALE.map(s => `<span><i style="background:${s.bg}"></i>${s.v} ${s.label}</span>`).join('')}</div></div>
+  <div class="grid g-2e" style="margin-top:16px">
+    <div class="card"><div class="card-h"><div><h3>Funding requested by category</h3><div class="sub">Provider estimates, this quarter</div></div></div>
+      ${byCat.map(x => `<div class="hbar"><span>${esc(x.c.short)}</span><div class="track" style="background:transparent"><div class="segs" style="width:${x.total / maxCat * 100}%" data-tip="<b>${esc(x.c.name)}</b><br>${fmt$(x.total)} requested"></div></div><span class="v">${fmt$(x.total)}</span></div>`).join('')}</div>
+    <div class="card"><div class="card-h"><div><h3>Largest critical requests</h3><div class="sub">Rated 5, sorted by amount</div></div></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Provider</th><th>Need</th><th class="num">Estimate</th></tr></thead><tbody>
+      ${critical.map(x => `<tr><td>${esc(x.f.name)}<br><small class="muted">SPA ${x.f.spa}</small></td><td>${esc(x.c.short)}${x.f.notes[x.c.id] ? `<br><small class="muted">"${esc(x.f.notes[x.c.id])}"</small>` : ''}</td><td class="num"><b>${fmt$(x.amt)}</b></td></tr>`).join('')}
+      </tbody></table></div></div>
+  </div>`;
+}
+function openCell(spaId, catId) {
+  const s = spaById(spaId), c = CATS.find(x => x.id === catId);
+  const fs = FAC.filter(f => f.spa === spaId && f.surveyed && f.needs[catId]).sort((a, b) => b.needs[catId] - a.needs[catId]);
+  const total = fs.reduce((a, f) => a + (f.funding[catId] || 0), 0);
+  modal(`${s.name} · ${c.short}`, `<p class="muted" style="margin-top:0">${fs.length} providers responded · ${fmt$(total)} requested</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Provider</th><th>Rating</th><th class="num">Estimate</th></tr></thead><tbody>
+    ${fs.map(f => { const sc = scaleFor(f.needs[catId]); return `<tr><td><b>${esc(f.name)}</b>${f.notes[catId] ? `<br><small class="muted">"${esc(f.notes[catId])}"</small>` : ''}</td><td><span class="badge" style="background:${sc.bg};color:${sc.fg}">${f.needs[catId]} · ${sc.label}</span></td><td class="num">${f.funding[catId] ? fmt$(f.funding[catId]) : '—'}</td></tr>`; }).join('')}
+    </tbody></table></div>`, `<button class="btn" data-act="modal-close">Close</button><button class="btn primary" data-act="toast" data-msg="Prototype: exports a CSV for grant planning.">Export CSV</button>`, true);
+}
+function govProviders() {
+  const lanes = [['applied', 'Applied'], ['verifying', 'Verifying'], ['active', 'Approved this month']];
+  return govHead('Providers & onboarding', 'Bring new providers, programs and resource categories onto the platform', `<button class="btn primary" data-act="gov-invite">${icon('plus', 16)} Add provider</button>`) + `
+  <div class="kanban">${lanes.map(([k, l]) => { const items = PIPE.filter(p => p.stage === k); return `<div class="lane"><h4>${l}<span>${items.length}</span></h4>
+    ${items.map(p => `<button class="pcard" data-act="gov-review" data-id="${p.id}"><b>${esc(p.org)}</b><small>${p.type}${p.beds ? ` · ${p.beds} beds` : ''} · SPA ${p.spa} · ${k === 'active' ? 'Live on map' : 'Submitted ' + p.submitted}</small><div class="checks">${CHECKS.map(([ck]) => `<i class="${p.checks[ck] ? 'on' : ''}"></i>`).join('')}</div></button>`).join('') || '<p class="muted" style="font-size:12px;margin:4px">Nothing here yet.</p>'}</div>`; }).join('')}</div>
+  <div class="grid g-2e" style="margin-top:16px">
+    <div class="card"><div class="card-h"><div><h3>Government-funded programs</h3><div class="sub">Programs providers can enroll in</div></div><button class="btn sm" data-act="gov-program">${icon('plus', 14)} New program</button></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Program</th><th>Type</th><th class="num">Sites</th><th class="num">Budget</th><th>Status</th></tr></thead><tbody>
+      ${PROGRAMS.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${p.cat}</td><td class="num">${p.sites}</td><td class="num">${fmt$(p.budget)}</td><td><span class="badge ${p.status === 'Active' ? 's-open' : 's-closed'}">${p.status}</span></td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="card"><div class="card-h"><div><h3>Resource categories</h3><div class="sub">Asked in every provider needs survey</div></div></div>
+      <div class="row">${CATS.map(c => `<span class="tag">${esc(c.name)}</span>`).join('')}</div>
+      <div class="row" style="margin-top:12px;flex-wrap:nowrap"><input class="input" id="new-cat" placeholder="e.g. Pet food & supplies"><button class="btn" data-act="gov-addcat">${icon('plus', 14)} Add</button></div>
+      <p class="note">${icon('info', 14)} New categories appear in the next survey for every provider.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><div><h3>People & permissions</h3><div class="sub">Who can see and change what</div></div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Organization</th><th>Role</th><th>Last active</th></tr></thead><tbody>
+    ${USERS.map((u, i) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.org)}</td><td><select class="input" style="width:auto" data-input="role" data-i="${i}">${ROLES.map(r => `<option ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td><td class="muted">${u.last}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+function openReview(id) {
+  const p = PIPE.find(x => x.id === id);
+  const done = CHECKS.every(([k]) => p.checks[k]);
+  modal(p.org, `<p class="muted" style="margin-top:0">${p.type}${p.beds ? ` · ${p.beds} beds` : ''} · SPA ${p.spa} · ${esc(spaById(p.spa).name)} · ${esc(p.contact)}</p>
+    <h4 style="margin:14px 0 6px">Verification</h4>
+    ${CHECKS.map(([k, l]) => `<div class="field-row"><div><b>${l}</b></div>${p.stage === 'active' ? `<span class="badge s-open">${icon('check', 12)} Done</span>` : `<button class="checkchip" data-act="gov-check" data-id="${p.id}" data-k="${k}" aria-pressed="${p.checks[k]}">${p.checks[k] ? icon('check', 14) + ' Done' : 'Mark done'}</button>`}</div>`).join('')}
+    <h4 style="margin:14px 0 6px">Access</h4><div class="field-row"><div><b>Organization admin</b><small>${esc(p.contact)}</small></div><span class="tag">Invite sent on approval</span></div>`,
+    p.stage === 'active' ? `<button class="btn" data-act="modal-close">Close</button>` : `<button class="btn" data-act="modal-close">Close</button><button class="btn primary" data-act="gov-approve" data-id="${p.id}" ${done ? '' : 'disabled'}>${icon('check', 16)} Approve & publish</button>`, true);
+}
+function renderGov() {
+  withEn(() => {
+    govSide();
+    destroyMap('gov');
+    $('#gov-main').innerHTML = ({ overview: govOverview, capacity: govCapacity, funding: govFunding, providers: govProviders })[GOV.page]();
+    if (GOV.page === 'overview') initGovMap();
+  });
+}
+
+/* =========================================================
+   SHARED UI: modal, toast, guide, routing
+   ========================================================= */
+function modal(title, body, foot, drawer) {
+  $('#modal-root').innerHTML = `<div class="modal-back" data-act="modal-close"><div class="modal ${drawer ? 'drawer' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-stop>
+    <div class="modal-h"><h3>${esc(title)}</h3><button class="x-btn" data-act="modal-close" aria-label="Close">${icon('x', 18)}</button></div>
+    <div class="modal-b">${body}</div><div class="modal-f">${foot}</div></div></div>`;
+}
+const closeModal = () => { $('#modal-root').innerHTML = ''; };
+let toastT;
+function toast(msg, ic = 'check') { const el = $('#toast'); el.innerHTML = icon(ic, 18) + ' ' + esc(msg); el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3400); }
+
+const GUIDE = [
+  { v: 'public', go: () => { P.screen = 'list'; P.type = 'bed'; P.mode = 'list'; P.filters.clear(); }, txt: '<b>Find a bed.</b> Shelters sorted by distance, with live counts and "updated" times.' },
+  { v: 'public', go: () => { P.screen = 'detail'; P.type = 'bed'; P.id = 'hl'; }, txt: '<b>Open Harbor Light Shelter</b> and tap Get directions. Compare walk, bus, train.' },
+  { v: 'np', go: () => { NP.page = 'checkins'; }, txt: '<b>Nonprofit: check in a guest.</b> The public count drops from 22 to 21 instantly.' },
+  { v: 'np', go: () => { NP.page = 'survey'; }, txt: '<b>Submit the needs survey.</b> Try rating Bedding a 5 (critical).' },
+  { v: 'gov', go: () => { GOV.page = 'funding'; }, txt: '<b>Government: funding needs.</b> Survey answers roll up by area and category.' },
+  { v: 'gov', go: () => { GOV.page = 'providers'; }, txt: '<b>Approve a new provider.</b> Open Pomona Bridge Home, finish the checks, approve. It appears on the public map.' },
+];
+const guideDone = new Set();
+function renderGuide() {
+  $('#guide').innerHTML = `<div class="g-h"><b>${icon('book', 16)} 6-step demo</b><button class="x-btn" data-act="guide" aria-label="Close guide">${icon('x', 16)}</button></div>
+    <ol class="g-list">${GUIDE.map((g, i) => `<li class="${guideDone.has(i) ? 'done' : ''}"><span class="g-num">${guideDone.has(i) ? '✓' : i + 1}</span><p>${g.txt}</p><button class="btn sm" data-act="guide-go" data-i="${i}">Go</button></li>`).join('')}</ol>`;
+}
+function setView(v) {
+  APP.view = v;
+  $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
+  $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  hideTip();
+  if (v === 'public') { renderPhone(); destroyMap('gov'); }
+  if (v === 'np') { renderNP(); destroyMap('gov'); destroyMap('phone'); }
+  if (v === 'gov') { renderGov(); destroyMap('phone'); }
+  window.scrollTo({ top: 0 });
+}
+function rerender() { if (APP.view === 'public') { renderPhone.keepScroll = true; renderPhone(); } else if (APP.view === 'np') renderNP(); else renderGov(); }
+
+/* ---------- click routing ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  // a backdrop closes only when the click lands on the backdrop itself
+  if ((el.classList.contains('modal-back') || el.classList.contains('sheet-back')) && ev.target !== el) return;
+  const a = el.dataset.act; const d = el.dataset;
+  if (el.tagName === 'A') ev.preventDefault();
+  switch (a) {
+    case 'view':
+      if (d.then) { P.screen = 'detail'; P.type = 'bed'; P.id = d.then; }
+      if (d.gpage) GOV.page = d.gpage;
+      setView(d.view); break;
+    case 'guide': document.body.classList.toggle('guide-open', $('#guide').classList.toggle('open')); renderGuide(); break;
+    case 'guide-go': { const g = GUIDE[+d.i]; g.go(); guideDone.add(+d.i); setView(g.v); renderGuide(); break; }
+    case 'toast': toast(d.msg, 'info'); break;
+    case 'modal-close': closeModal(); break;
+    case 'chip-toggle': { const on = el.getAttribute('aria-pressed') !== 'true'; el.setAttribute('aria-pressed', on); el.innerHTML = (on ? icon('check', 14) + ' ' : '') + d.v; break; }
+    /* public */
+    case 'go-list': P.type = d.type; P.screen = 'list'; P.filters.clear(); P.sel = null; renderPhone(); break;
+    case 'home': P.screen = 'home'; renderPhone(); break;
+    case 'mode': P.mode = d.mode; renderPhone(); break;
+    case 'filter': P.filters.has(d.f) ? P.filters.delete(d.f) : P.filters.add(d.f); renderPhone.keepScroll = true; renderPhone(); break;
+    case 'detail': P.id = d.id; if (d.type) P.type = d.type; P.screen = 'detail'; renderPhone(); break;
+    case 'back-list': P.screen = 'list'; renderPhone(); break;
+    case 'dirs': P.screen = 'dirs'; P.travel = 'bus'; renderPhone(); break;
+    case 'back-detail': P.screen = 'detail'; renderPhone(); break;
+    case 'travel': P.travel = d.k; renderPhone.keepScroll = true; renderPhone(); break;
+    case 'low': P.low = !P.low; renderPhone(); toast(P.low ? 'Low-data mode on: maps hidden, text only' : 'Low-data mode off', 'signal'); break;
+    case 'sheet': P.sheet = d.sheet; renderPhone.keepScroll = true; renderPhone(); break;
+    case 'sheet-close': P.sheet = null; renderPhone.keepScroll = true; renderPhone(); break;
+    case 'lang': if (!STR[d.lang]) { toast('Prototype covers English and Spanish. More languages in a later phase.', 'globe'); break; } P.lang = d.lang; P.sheet = null; document.documentElement.lang = d.lang; renderPhone(); break;
+    /* nonprofit */
+    case 'np-page': NP.page = d.p; renderNP(); window.scrollTo({ top: 0 }); break;
+    case 'np-step': {
+      const k = d.k, delta = +d.d;
+      if (k === 'capacity') { const min = HL.occupied + HL.held; if (HL.capacity + delta < min) { toast(`Capacity cannot go below ${min} (occupied + held).`, 'alert'); break; } HL.capacity += delta; }
+      if (k === 'held') { const nv = HL.held + delta; if (nv < 0 || HL.occupied + nv > HL.capacity) break; HL.held = nv; }
+      bump(HL, `Harbor Light Shelter updated beds: ${avail(HL)} open`, 'bed'); renderNP(); toast(`Published · ${avail(HL)} beds open on the public map`); break;
+    }
+    case 'np-open': HL.closed = d.v === 'closed'; if (HL.closed && !HL.closeReason) HL.closeReason = 'Closed for maintenance until 8:00 PM'; bump(HL, `Harbor Light Shelter is now ${HL.closed ? 'temporarily closed' : 'open'}`, HL.closed ? 'alert' : 'check'); renderNP(); toast(HL.closed ? 'Marked closed. Hidden from "Open now" in the app.' : 'Marked open again.'); break;
+    case 'np-elig': { const i = HL.elig.indexOf(d.k); if (i >= 0) { if (HL.elig.length > 1) HL.elig.splice(i, 1); } else HL.elig.push(d.k); bump(HL); renderNP(); break; }
+    case 'np-feat': { const i = HL.feats.indexOf(d.k); i >= 0 ? HL.feats.splice(i, 1) : HL.feats.push(d.k); bump(HL); renderNP(); break; }
+    case 'np-checkin': openCheckin(); break;
+    case 'np-checkin-confirm': {
+      const code = $('#ci-code').value.trim().toUpperCase() || 'G-' + ri(1000, 9999); const bed = +$('#ci-bed').value;
+      const needs = $$('#modal-root .checkchip[aria-pressed="true"]').map(b => b.dataset.v);
+      HL.guests.unshift({ code, bed, nights: 0, inAt: 'Just now', needs }); HL.occupied++; HL.occ30[29] = HL.occupied;
+      bump(HL, `Harbor Light Shelter checked in a guest: ${avail(HL)} beds open`, 'in');
+      closeModal(); renderNP(); toast(`${code} checked in to bed ${bed} · ${avail(HL)} beds now open on the public map`); break;
+    }
+    case 'np-checkout': { const i = HL.guests.findIndex(g => g.code === d.code); if (i < 0) break; const g = HL.guests.splice(i, 1)[0]; HL.occupied--; HL.occ30[29] = HL.occupied; bump(HL, `Harbor Light Shelter checked out a guest: ${avail(HL)} beds open`, 'out'); renderNP(); toast(`${g.code} checked out · bed ${g.bed} is open`); break; }
+    case 'np-turn': HL.turn7++; HL.turn30++; logActivity(HL, 'Harbor Light Shelter logged a turn-away', 'users'); renderNP(); toast('Turn-away logged. It counts toward unmet demand on the regional map.', 'users'); break;
+    case 'np-meal': { const s = HL.services[+d.i]; s[d.k] = clamp(s[d.k] + +d.d, d.k === 'prepared' ? Math.max(s.served, 0) : 0, d.k === 'served' ? s.prepared : 2000); HL.meals14[13] = mealsTotals(HL).s; bump(HL); renderNP(); break; }
+    case 'sv-score': NP.sv[d.c] = +d.v; renderNP(); break;
+    case 'sv-open': NP.svOpen = NP.svOpen === d.c ? null : d.c; renderNP(); break;
+    case 'sv-copy': CATS.forEach(c => { if (HL.needsHist[2].needs[c.id]) NP.sv[c.id] = HL.needsHist[2].needs[c.id]; }); renderNP(); toast('Copied last quarter. Change anything that is different now.', 'clipboard'); break;
+    case 'sv-submit': {
+      HL.needsHist[2].needs = { ...HL.needsHist[2].needs };
+      HL.needs = { ...NP.sv }; CATS.forEach(c => { HL.funding[c.id] = NP.svFund[c.id] ?? (NP.sv[c.id] >= 3 ? (NP.sv[c.id] === 5 ? 35000 : NP.sv[c.id] === 4 ? 12000 : 4000) : 0); if (NP.svNotes[c.id]) HL.notes[c.id] = NP.svNotes[c.id]; else delete HL.notes[c.id]; });
+      HL.submittedQ4 = true; HL.surveyed = true; logActivity(HL, 'Harbor Light Shelter submitted Q4 needs survey', 'clipboard'); renderNP(); toast('Survey submitted · shared with the LA regional dashboard'); break;
+    }
+    case 'np-resurvey': HL.submittedQ4 = false; renderNP(); break;
+    /* government */
+    case 'gov-page': GOV.page = d.p; renderGov(); window.scrollTo({ top: 0 }); break;
+    case 'gov-layer': GOV.layers[d.k] = !GOV.layers[d.k]; renderGov(); break;
+    case 'gov-cell': openCell(+d.s, d.c); break;
+    case 'gov-review': openReview(d.id); break;
+    case 'gov-check': { const p = PIPE.find(x => x.id === d.id); p.checks[d.k] = !p.checks[d.k]; if (p.stage === 'applied' && Object.values(p.checks).some(Boolean)) p.stage = 'verifying'; openReview(p.id); renderGov(); break; }
+    case 'gov-approve': {
+      const p = PIPE.find(x => x.id === d.id); p.stage = 'active';
+      const spa = spaById(p.spa); const hood = pick(spa.hoods);
+      const f = addFacility({ id: 'new-' + p.id, name: p.org, hood, spa: p.spa, types: p.type === 'Shelter' ? ['bed'] : ['meal'], capacity: p.beds || undefined, occupied: p.beds ? Math.round(p.beds * .5) : undefined, lat: spa.lat + (rnd() - .5) * spa.spread[0], lng: spa.lng + (rnd() - .5) * spa.spread[1], addr: `${ri(100, 9999)} ${pick(STREETS)}, ${hood}`, updatedMin: 0, feats: ['access'], elig: p.type === 'Shelter' ? ['women'] : ['all'] });
+      if (p.id === 'p5') { f.lat = 34.0555; f.lng = -118.2490; f.hood = 'Downtown'; f.addr = '250 S Grand Ave, Los Angeles'; f.elig = ['adults']; }
+      logActivity(f, `${p.org} approved and published to the public map`, 'shield');
+      closeModal(); renderGov(); toast(`${p.org} is live. Shelter staff invited; listing visible in the public app.`, 'shield'); break;
+    }
+    case 'gov-invite':
+      modal('Add a provider', `<label class="lbl" for="inv-org">Organization name</label><input class="input" id="inv-org" placeholder="e.g. Boyle Heights Night Shelter">
+        <label class="lbl" for="inv-type">Type</label><select class="input" id="inv-type"><option>Shelter</option><option>Meal site</option></select>
+        <label class="lbl" for="inv-spa">Service Planning Area</label><select class="input" id="inv-spa">${SPAS.map(s => `<option value="${s.id}">SPA ${s.id} · ${s.name}</option>`).join('')}</select>
+        <label class="lbl" for="inv-beds">Beds (shelters only)</label><input class="input" id="inv-beds" inputmode="numeric" value="40">
+        <label class="lbl" for="inv-mail">Admin email</label><input class="input" id="inv-mail" placeholder="director@example.org">
+        <p class="note">${icon('info', 14)} The provider gets an invite to finish their profile. Verification happens before anything is public.</p>`,
+        `<button class="btn" data-act="modal-close">Cancel</button><button class="btn primary" data-act="gov-invite-send">Send invite</button>`);
+      break;
+    case 'gov-invite-send': {
+      const org = $('#inv-org').value.trim() || 'New Community Shelter';
+      PIPE.push({ id: 'p' + (PIPE.length + 1) + '-' + Date.now(), org, type: $('#inv-type').value, spa: +$('#inv-spa').value, beds: $('#inv-type').value === 'Shelter' ? (+$('#inv-beds').value || 40) : 0, contact: $('#inv-mail').value || 'admin@example.org', submitted: 'Dec 4', stage: 'applied', checks: { c501: false, site: false, dsa: false } });
+      closeModal(); GOV.page = 'providers'; renderGov(); toast(`Invite sent to ${org}`, 'users'); break;
+    }
+    case 'gov-program':
+      modal('New program', `<label class="lbl" for="pg-name">Program name</label><input class="input" id="pg-name" placeholder="e.g. Hygiene Kits for Winter">
+        <label class="lbl" for="pg-cat">Type</label><select class="input" id="pg-cat"><option>Shelter</option><option>Meals</option><option>Supplies</option><option>Transport</option></select>
+        <label class="lbl" for="pg-budget">Budget (USD)</label><input class="input" id="pg-budget" inputmode="numeric" value="250000">`,
+        `<button class="btn" data-act="modal-close">Cancel</button><button class="btn primary" data-act="gov-program-save">Create program</button>`);
+      break;
+    case 'gov-program-save': PROGRAMS.push({ name: $('#pg-name').value.trim() || 'New program', cat: $('#pg-cat').value, sites: 0, budget: +$('#pg-budget').value.replace(/\D/g, '') || 0, status: 'Planning' }); closeModal(); renderGov(); toast('Program created. Providers can now apply to enroll.'); break;
+    case 'gov-addcat': {
+      const v = $('#new-cat').value.trim(); if (!v) break;
+      const id = 'x' + Date.now(); CATS.push({ id, name: v, short: v.split(/[ &]/)[0], bias: 0 });
+      toast(`"${v}" added. It appears in every provider's next needs survey.`, 'clipboard'); renderGov(); break;
+    }
+  }
+});
+document.addEventListener('input', ev => {
+  const el = ev.target; const k = el.dataset && el.dataset.input; if (!k) return;
+  if (k === 'guest-q') { NP.guestQ = el.value; const pos = el.selectionStart; renderNP(); const n = $('[data-input="guest-q"]'); n.focus(); n.setSelectionRange(pos, pos); }
+  if (k === 'intake') { HL.intake = el.value; HL.updatedMin = 0; }
+  if (k === 'sv-note') NP.svNotes[el.dataset.c] = el.value;
+  if (k === 'sv-fund') NP.svFund[el.dataset.c] = +el.value.replace(/\D/g, '') || 0;
+});
+document.addEventListener('change', ev => {
+  const el = ev.target; const k = el.dataset && el.dataset.input; if (!k) return;
+  if (k === 'close-reason') { HL.closeReason = el.value; bump(HL); toast('Reason updated on the public listing'); }
+  if (k === 'intake') { bump(HL, 'Harbor Light Shelter changed intake hours', 'clock'); toast('Intake hours published'); }
+  if (k === 'gov-spa') { GOV.spa = +el.value; renderGov(); }
+  if (k === 'role') { USERS[+el.dataset.i].role = el.value; toast(`${USERS[+el.dataset.i].name} is now: ${el.value}`, 'shield'); }
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeModal(); if (P.sheet) { P.sheet = null; renderPhone(); } } });
+
+/* ---------- boot ---------- */
+$('#brand').innerHTML = `${logo(34)}<div>Roof &amp; Spoon<small>FIND A MEAL. FIND A BED. GET THERE.</small></div>`;
+const TAB_LABELS = { public: ['pin', 'Public app'], np: ['heart', 'Nonprofit'], gov: ['gov', 'Government'] };
+$$('.tab').forEach(b => { const [ic, l] = TAB_LABELS[b.dataset.view]; b.innerHTML = icon(ic, 16) + ' ' + l; });
+$('.guide-btn').innerHTML = icon('book', 16) + ' Demo guide';
+renderNotes(); renderGuide(); renderPhone();
+$('#guide').classList.add('open'); document.body.classList.add('guide-open');
+</script>
 </body>
 </html>
